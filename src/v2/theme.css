@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════════════
    v2 "Spectrum Cinema"
-   A layer over v1, loaded only for a v2 preview (see lib/uiVersion).
+   The live design: a layer over v1, switched on in lib/uiVersion.
    Every rule is scoped to html[data-ui='v2'], so v1 can't be affected.
    Components are targeted through their data-skin="…" attributes.
-   To retire v2, delete src/v2. To make it the only design, fold these
-   rules into the components and drop the scope.
+   v1 is kept for now. To drop it for good, fold these rules into the
+   components and remove the scope.
    ═══════════════════════════════════════════════════════════════════════ */
 
 /* ── Tokens ── */

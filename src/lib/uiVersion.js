@@ -1,18 +1,27 @@
-// Which visual design is on screen: v1 (the live site) or v2 (the redesign).
+// Which visual design is on screen: v2 (the live site) or v1 (the earlier one).
 //
-// v2 is a private preview. Visitors only ever see v1, unless they open a link
-// carrying ?preview=v2 (or ?preview=v1). That turns the preview on for their
-// browser: a v1 / v2 switch appears and the choice is remembered, until they
-// close the switch or open ?preview=off.
+// Everyone gets what is set under "WHAT VISITORS SEE" below. v1 and v2's first
+// hero are switched off but kept whole: to bring one back, swap which line is
+// commented out there. Nothing else needs to change.
 //
-// "Private" means unadvertised, not protected: anyone who has the link can use it.
-//
-// v2 has two heroes to compare: 1, the light-and-glass portrait, and 2,
-// "choose your pill". The switch offers both, and ?hero=2 picks one in a link.
+// With ALLOW_SWITCHING on, a link carrying ?preview=v1 (or v2) and ?hero=1 (or 2)
+// shows that design to one browser, with a floating switch; ?preview=off leaves.
+// Such a link is unadvertised, not protected: anyone who has it can use it.
 //
 // v2 is a layer on top of v1: a stylesheet scoped to html[data-ui='v2'] plus
-// its own hero. Both are downloaded only when v2 is asked for.
+// its own hero, both downloaded before the first render.
 import { useSyncExternalStore } from 'react';
+
+// ─── WHAT VISITORS SEE ──────────────────────────────────────────────
+const SITE_VERSION = 'v2';
+// const SITE_VERSION = 'v1'; // the earlier design, with its opening sequence
+
+const SITE_HERO = '2'; // "choose your pill"
+// const SITE_HERO = '1'; // the light-and-glass portrait (v2 only)
+
+const ALLOW_SWITCHING = false;
+// const ALLOW_SWITCHING = true; // preview links and the floating switch
+// ────────────────────────────────────────────────────────────────────
 
 const KEY = 'sp-ui-preview';
 const HERO_KEY = 'sp-ui-hero';
@@ -26,7 +35,8 @@ const V2_FONTS =
   'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap';
 
 let preview = null; // null = not previewing (every normal visitor)
-let hero = '1';
+let hero = SITE_HERO;
+let v2Failed = false; // v2's files didn't arrive: fall back to v1
 let latestHeroRequest = 0;
 let latestRequest = 0;
 let v2Assets = null;
@@ -72,8 +82,9 @@ function paint(version) {
 
 function commit(next) {
   preview = next;
+  v2Failed = false;
   save(KEY, next);
-  paint(next);
+  paint(next ?? SITE_VERSION);
   notifyAll();
 }
 
@@ -95,10 +106,10 @@ export async function setHeroOption(next) {
   notifyAll();
 }
 
-// Switches version, or leaves the preview altogether with null.
+// Switches version, or leaves the preview (back to SITE_VERSION) with null.
 export async function setUiPreview(next) {
   const request = ++latestRequest;
-  if (next === 'v2') {
+  if ((next ?? SITE_VERSION) === 'v2') {
     try {
       await loadV2();
     } catch {
@@ -108,10 +119,10 @@ export async function setUiPreview(next) {
   if (request === latestRequest) commit(next);
 }
 
-// Runs once, before the first render, so a v2 preview never flashes v1.
-export async function initUiVersion() {
+// A visitor's own choice, from this browser's memory or from the link.
+function readChoice() {
   preview = read(KEY, VERSIONS);
-  hero = read(HERO_KEY, HEROES) ?? '1';
+  hero = read(HERO_KEY, HEROES) ?? SITE_HERO;
 
   const url = new URL(window.location.href);
   const asked = url.searchParams.get('preview');
@@ -131,13 +142,19 @@ export async function initUiVersion() {
     url.searchParams.delete('hero');
     window.history.replaceState(window.history.state, '', url);
   }
+}
 
-  if (preview !== 'v2') return;
+// Runs once, before the first render, so v2 never flashes v1.
+export async function initUiVersion() {
+  // while switching is off, choices saved by earlier previews are ignored
+  if (ALLOW_SWITCHING) readChoice();
+
+  if (getUiVersion() !== 'v2') return;
   try {
     await loadV2();
     paint('v2');
   } catch {
-    preview = 'v1';
+    v2Failed = true;
   }
 }
 
@@ -148,14 +165,14 @@ function subscribe(listener) {
 
 const getPreview = () => preview;
 
-export const getUiVersion = () => preview ?? 'v1';
+export const getUiVersion = () => (v2Failed ? 'v1' : (preview ?? SITE_VERSION));
 
 export function useUiPreview() {
   return useSyncExternalStore(subscribe, getPreview);
 }
 
 export function useUiVersion() {
-  return useUiPreview() ?? 'v1';
+  return useSyncExternalStore(subscribe, getUiVersion);
 }
 
 const getHero = () => hero;

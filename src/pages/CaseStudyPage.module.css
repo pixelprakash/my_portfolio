@@ -20,9 +20,7 @@
   border-radius: var(--radius-pill);
   color: var(--color-text-secondary);
   font-family: var(--font-display);
-  font-size: 0.7rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-size: 0.82rem;
 }
 
 .lockPanel {
@@ -81,12 +79,9 @@
 }
 
 .tag {
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  letter-spacing: 1.5px;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border-strong);
+  font-family: var(--font-serif, var(--font-display));
+  font-size: 1.1rem;
+  font-style: italic;
 }
 
 .tagBlue {
@@ -124,8 +119,7 @@
 .metaLabel {
   display: block;
   font-family: var(--font-display);
-  font-size: 0.65rem;
-  letter-spacing: 1.5px;
+  font-size: 0.82rem;
   color: var(--color-text-faint);
   margin-bottom: var(--space-1);
 }
@@ -507,7 +501,7 @@
   border-radius: var(--radius-pill);
   background: rgba(4, 4, 8, 0.82);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
   opacity: 0;
   transition: opacity var(--transition-fast);
@@ -584,21 +578,16 @@
 
 .boardGroup {
   --note: var(--color-text-muted);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-top: 3px solid var(--note);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--note);
 }
 
 .boardGroup[data-tone='a'] {
   --note: var(--study-light, var(--color-blue));
-  background: linear-gradient(170deg, color-mix(in srgb, var(--note) 16%, transparent), var(--color-surface) 62%);
 }
 
 .boardGroup[data-tone='b'] {
   --note: var(--study-accent, var(--color-red));
-  background: linear-gradient(170deg, color-mix(in srgb, var(--note) 12%, transparent), var(--color-surface) 62%);
 }
 
 .boardTitle {
@@ -658,10 +647,8 @@
 .table thead th {
   color: var(--color-text-muted);
   font-family: var(--font-display);
-  font-size: 0.65rem;
+  font-size: 0.82rem;
   font-weight: 400;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
 }
 
 .table tbody th {
@@ -707,9 +694,7 @@
     margin-bottom: 2px;
     color: var(--color-text-faint);
     font-family: var(--font-display);
-    font-size: 0.6rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
+    font-size: 0.82rem;
   }
 }
 
@@ -721,9 +706,7 @@
   padding-left: var(--space-4);
   color: var(--color-text-muted);
   font-family: var(--font-display);
-  font-size: 0.6rem;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
+  font-size: 0.82rem;
 }
 
 .sidebarGroup:first-child {
@@ -929,41 +912,20 @@
   flex-direction: column;
   gap: var(--space-3);
   height: 100%;
-  padding: var(--space-6);
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, var(--accent-tint), var(--color-surface) 60%);
-  transition: transform var(--transition-base), border-color var(--transition-base),
-    box-shadow var(--transition-base);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--accent);
 }
 
-.partCard::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--accent);
-}
 
 .partCardRed {
   --accent: var(--color-red);
   --accent-tint: var(--color-red-tint);
 }
 
-.partCard:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: 0 0 32px var(--accent-tint);
-}
 
 .partCardKicker {
   font-family: var(--font-display);
-  font-size: 0.65rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 0.82rem;
   color: var(--accent);
 }
 
@@ -1082,9 +1044,7 @@
 
 .switchKicker {
   font-family: var(--font-display);
-  font-size: 0.6rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 0.82rem;
   color: var(--color-text-muted);
   transition: color 300ms ease;
 }

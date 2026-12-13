@@ -28,6 +28,9 @@ function QuoteMark() {
 }
 
 export default function Testimonials() {
+  // no section at all until there is a real quote to put in it
+  if (!testimonials.length) return null;
+
   return (
     <section
       id="testimonials"

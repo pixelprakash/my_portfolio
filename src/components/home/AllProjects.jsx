@@ -8,7 +8,7 @@ import styles from './ProjectShowcase.module.css';
 const TYPE_ORDER = Object.keys(projectTypes);
 
 // The full list of work, grouped by discipline (design, development, craft)
-// with filter chips. Lives on the all-projects page.
+// with filters. Lives on the all-projects page.
 export default function AllProjects() {
   // a link can arrive with a filter already chosen: /work?show=design
   const [params] = useSearchParams();
@@ -28,7 +28,7 @@ export default function AllProjects() {
       // so projects of one type keep the order they have in the data file)
       items: projects
         .filter((p) => projectTypes[p.type].discipline === key)
-        .sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type)),
+        .sort((a, b) => Boolean(a.lockId) - Boolean(b.lockId) || TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type)),
     }))
     .filter((group) => group.items.length);
   const visibleGroups = filter === 'all' ? groups : groups.filter((group) => group.key === filter);
@@ -45,9 +45,6 @@ export default function AllProjects() {
             aria-pressed={filter === group.key}
             onClick={() => setFilter(group.key)}
           >
-            {group.key !== 'all' && (
-              <span className={`${styles.dot} ${styles[`dot_${group.accent}`]}`} aria-hidden="true" />
-            )}
             {group.label}
             <span className={styles.count}>{group.count ?? group.items.length}</span>
           </button>
@@ -65,19 +62,28 @@ export default function AllProjects() {
             <h2 id={`work-group-${group.key}`} className={styles.groupTitle}>
               {group.label}
             </h2>
-            <span className={styles.groupCount}>{String(group.items.length).padStart(2, '0')}</span>
             <p className={styles.groupBlurb}>{group.blurb}</p>
           </div>
 
-          <ul className={styles.grid}>
-            {group.items.map((project) => (
-              <li key={project.id} className={styles.item}>
-                <ProjectCard
-                  project={project}
-                  onOpen={project.gallery ? setGallery : setPlaying}
-                />
-              </li>
-            ))}
+          {/* an odd group opens with one across the page, so no card is stranded */}
+          <ul className={`${styles.shelf} ${group.items.length === 3 ? styles.shelfThree : ''}`}>
+            {group.items.map((project, i) => {
+              const lead = i === 0 && group.items.length % 2 === 1 && group.items.length !== 3;
+              return (
+                <li
+                  key={project.id}
+                  data-across={lead || undefined}
+                  className={`${styles.item} ${lead ? styles.itemAcross : ''}`}
+                >
+                  <ProjectCard
+                    project={project}
+                    lead={lead}
+                    sizes={lead ? '(min-width: 900px) 55vw, 92vw' : '(min-width: 700px) 46vw, 92vw'}
+                    onOpen={project.gallery ? setGallery : setPlaying}
+                  />
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}

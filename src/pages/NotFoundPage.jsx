@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useDocumentHead } from '../hooks/useDocumentHead';
+import styles from './NotFoundPage.module.css';
 
 export default function NotFoundPage() {
   useDocumentHead({
@@ -8,34 +9,13 @@ export default function NotFoundPage() {
   });
 
   return (
-    <section
-      className="section-container"
-      style={{
-        padding: '7rem 0',
-        textAlign: 'center',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '1.5rem',
-      }}
-    >
-      <span className="kicker">404</span>
-      <h1 style={{ fontSize: 'clamp(1.75rem, 5vw, 2.75rem)' }}>Page not found</h1>
-      <p style={{ color: 'var(--color-text-secondary)', maxWidth: '480px' }}>
-        The page you're looking for doesn't exist or may have moved.
+    <section className={`section-container ${styles.page}`}>
+      <h1 className={styles.title} data-skin="page-title">You took the other pill.</h1>
+      <p>There is nothing at this address. It may have moved, or it was never here.</p>
+      <p className={styles.ways}>
+        <Link to="/">Go to the home page</Link>
+        <Link to="/work">See all projects</Link>
       </p>
-      <Link
-        to="/"
-        style={{
-          display: 'inline-flex',
-          padding: '0.75rem 1.75rem',
-          borderRadius: 'var(--radius-pill)',
-          border: '1px solid var(--color-border-strong)',
-          fontWeight: 600,
-        }}
-      >
-        Back to home
-      </Link>
     </section>
   );
 }

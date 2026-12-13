@@ -3,7 +3,8 @@ import Hero from '../components/home/Hero';
 import FeaturedWork from '../components/home/FeaturedWork';
 import About from '../components/home/About';
 import Testimonials from '../components/home/Testimonials';
-import ContactCta from '../components/home/ContactCta';
+// The footer asks for the email now; this panel said it twice.
+// import ContactCta from '../components/home/ContactCta';
 // import Works from '../components/home/Works';
 import { useDocumentHead } from '../hooks/useDocumentHead';
 import { siteConfig } from '../data/siteConfig';
@@ -36,8 +37,6 @@ export default function HomePage() {
       <About />
 
       <Testimonials />
-
-      <ContactCta />
 
       {/* The full case-study grid is switched off for now — the case studies
           are still partly placeholder copy. Case-study pages themselves are

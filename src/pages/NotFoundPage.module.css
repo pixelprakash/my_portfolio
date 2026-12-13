@@ -1,0 +1,30 @@
+.page {
+  padding-top: var(--space-9);
+  padding-bottom: var(--space-9);
+}
+
+.title {
+  max-width: 12em;
+  margin-bottom: var(--space-5);
+  font-size: clamp(2.5rem, 1.4rem + 4vw, 5rem);
+}
+
+.page p {
+  color: var(--color-text-secondary);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

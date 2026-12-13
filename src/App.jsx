@@ -5,6 +5,7 @@ import Loader from './components/layout/Loader';
 import HomePage from './pages/HomePage';
 import CaseStudyPage from './pages/CaseStudyPage';
 import AllProjectsPage from './pages/AllProjectsPage';
+import BrandPage from './pages/BrandPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { getUiVersion } from './lib/uiVersion';
 
@@ -68,6 +69,11 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="work" element={<AllProjectsPage />} />
+            <Route path="work/granitian-branding" element={<BrandPage key="granitian" slug="granitian-branding" />} />
+            <Route
+              path="work/akshara-sanjeevani-branding"
+              element={<BrandPage key="akshara" slug="akshara-sanjeevani-branding" />}
+            />
             <Route path="work/:slug" element={<CaseStudyPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

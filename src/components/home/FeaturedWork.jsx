@@ -10,9 +10,10 @@ import styles from './ProjectShowcase.module.css';
 const FEATURED_SIZES = '(min-width: 1280px) 600px, (min-width: 700px) 46vw, 92vw';
 // The lead card spans the full width, with its cover in the left 55%.
 const LEAD_SIZES = '(min-width: 900px) 55vw, 92vw';
+const PLACES = ['lead', 'half', 'half', 'strip'];
 
-// The home page's work section: the projects picked to be looked at first, the
-// first one as a wide lead card. Everything else is one click away on the
+// The home page's work section: the projects picked to be looked at first, each
+// set in its own place. Everything else is one click away on the
 // all-projects page.
 export default function FeaturedWork() {
   const [playing, setPlaying] = useState(null);
@@ -22,8 +23,7 @@ export default function FeaturedWork() {
       <div className="section-container">
         <div className={styles.sectionTop}>
           <Reveal className={sectionStyles.header}>
-            {/* the section's heading is just its label: small, but a real <h2> */}
-            <h2 id="work-heading" className="kicker">
+            <h2 id="work-heading" className={styles.sectionHeading}>
               Selected work
             </h2>
           </Reveal>
@@ -34,36 +34,28 @@ export default function FeaturedWork() {
           </Link>
         </div>
 
-        <ul className={`${styles.grid} ${styles.gridFeatured}`}>
+        <ul className={styles.spread}>
           {featuredProjects.map((project, index) => {
-            const lead = index === 0;
+            // each has its own place: a lead, a pair, then a slim row
+            const place = PLACES[index] ?? 'wide';
+            const sideways = place === 'lead' || place === 'strip';
             return (
               <Reveal
                 as="li"
                 key={project.id}
-                // the cards after the lead pair up; stagger the right-hand one
-                delay={lead ? 0 : ((index - 1) % 2) * 110}
-                className={`${styles.item} ${lead ? styles.itemLead : ''}`}
+                delay={index === 2 ? 110 : 0}
+                className={`${styles.item} ${styles[`place_${place}`]}`}
               >
                 <ProjectCard
                   project={project}
-                  index={index}
-                  lead={lead}
-                  sizes={lead ? LEAD_SIZES : FEATURED_SIZES}
+                  lead={sideways}
+                  sizes={place === 'lead' ? LEAD_SIZES : FEATURED_SIZES}
                   onOpen={setPlaying}
                 />
               </Reveal>
             );
           })}
         </ul>
-
-        <div className={styles.allRow}>
-          <Link to="/work" className={styles.allLink} data-skin="pill-primary">
-            View all {projects.length} projects
-            <span aria-hidden="true">→</span>
-          </Link>
-          <p className={styles.allNote}>Websites, UX, branding, visual design, film and photography.</p>
-        </div>
       </div>
 
       <EmbedDialog video={playing} onClose={() => setPlaying(null)} />

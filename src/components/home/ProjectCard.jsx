@@ -120,7 +120,7 @@ function CaseStudyButton({ slug, title }) {
   if (!getCaseStudyBySlug(slug)) {
     return (
       <span className={`${styles.studyButton} ${styles.studySoon}`} data-skin="study-soon">
-        Case study <span className={styles.soonTag}>Soon</span>
+        Case study coming soon
       </span>
     );
   }
@@ -193,7 +193,6 @@ export function ProjectCard({ project: listed, onOpen, index, lead = false, size
                 <LockIcon size={34} />
               </span>
               <span className={styles.slideKicker}>{words.kicker}</span>
-              <span className={styles.slideTitle}>{project.title}</span>
             </div>
           ) : stage ? (
             <img data-skin="stage-device" src={stage.image} alt="" loading="lazy" width="2000" height="1485" />
@@ -221,7 +220,7 @@ export function ProjectCard({ project: listed, onOpen, index, lead = false, size
               aria-hidden="true"
             >
               <span className={styles.slideKicker}>{type.label}</span>
-              <span className={styles.slideTitle}>{project.coverTitle ?? project.title}</span>
+              <span className={styles.slideTitle} data-skin="slide-title">{project.coverTitle ?? project.title}</span>
             </div>
           )}
           {opensEmbed && (
@@ -246,12 +245,12 @@ export function ProjectCard({ project: listed, onOpen, index, lead = false, size
           </span>
           <span className={styles.tags}>
             {isNda && (
-              <span className={`${cardStyles.tag} ${accent.tag} ${styles.ndaTag}`}>
+              <span className={`${styles.status} ${styles.ndaTag}`}>
                 <LockIcon size={11} /> {words.tag}
               </span>
             )}
             {project.inProgress && (
-              <span className={`${cardStyles.tag} ${accent.tag}`}>IN PROGRESS</span>
+              <span className={styles.status}>In progress</span>
             )}
           </span>
         </div>
@@ -299,13 +298,7 @@ export function ProjectCard({ project: listed, onOpen, index, lead = false, size
             {project.role}
             {project.year && <span className={styles.year}> · {project.year}</span>}
           </p>
-          {project.tools && (
-            <ul className={styles.tools} aria-label="Tools">
-              {project.tools.slice(0, 3).map((tool) => (
-                <li key={tool}>{tool}</li>
-              ))}
-            </ul>
-          )}
+          {project.tools && <p className={styles.tools}>{project.tools.slice(0, 3).join(', ')}</p>}
         </div>
 
         {unlocked && (

@@ -32,7 +32,7 @@ export const siteConfig = {
     { label: 'Home', href: '/' },
     { label: 'Work', href: '/#work' },
     { label: 'About', href: '/#about' },
-    { label: 'Testimonials', href: '/#testimonials' },
+    // { label: 'Testimonials', href: '/#testimonials' },
     { label: 'Contact', href: '/#contact' },
   ],
 
@@ -41,6 +41,6 @@ export const siteConfig = {
     { label: 'All projects', href: '/work' },
     { label: 'About', href: '/#about' },
     { label: 'GitHub', href: 'https://github.com/pixelprakash' },
-    { label: 'Testimonials', href: '/#testimonials' },
+    // { label: 'Testimonials', href: '/#testimonials' },
   ],
 };

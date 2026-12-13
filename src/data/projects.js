@@ -118,10 +118,12 @@ export const projects = [
   {
     id: 'dic-iith',
     type: 'website',
-    title: 'DIC · IITH — Design Innovation Centre Website',
+    title: 'Design Innovation Centre, IIT Hyderabad',
     href: 'https://dic-site.vercel.app/',
     cover: '/work/dic.jpg',
-    inProgress: true,
+    coverSet: '/work/dic.jpg 1800w',
+    stage: { image: '/work/dic-cutout.webp', light: '#ff1f1f', accent: '#4a55ff' },
+    caseStudyButton: 'soon',
     role: 'Designer & Developer',
     summary: 'The website for the Design Innovation Centre at IIT Hyderabad.',
   },
@@ -152,36 +154,39 @@ export const projects = [
   {
     id: 'golden-age-industrial-design',
     type: 'video',
-    title: 'Golden Age of Industrial Design with Kirti Trivedi — Documentary, Part 1',
+    title: 'Golden Age of Industrial Design with Kirti Trivedi: documentary, part 1',
     videoId: 'mQL6lPXuuZs',
     cover: '/work/video-golden-age.jpg',
     role: 'Video editor',
     summary: 'Part 1 of a documentary conversation with Kirti Trivedi on the golden age of industrial design.',
   },
+  // Each has its own page (data/brands.js); the Figma deck is linked from there.
   {
-    id: 'grinitian-branding',
+    id: 'granitian-branding',
     type: 'branding',
-    title: '5 Concepts — Grinitian Branding',
-    coverTitle: 'Grinitian — 5 Concepts',
-    embed:
-      'https://embed.figma.com/slides/UJKFqmkVlLAi3mb6jeqUkl/5-Concepts---Grinitian-Branding?node-id=1-256&embed-host=share',
-    href: 'https://www.figma.com/deck/UJKFqmkVlLAi3mb6jeqUkl',
-    hrefLabel: 'Open in Figma ↗',
+    title: 'Granitian: five brand directions',
+    caseStudy: 'granitian-branding',
+    cover: '/work/brand/granitian/cover.jpg',
+    coverSet: '/work/brand/granitian/cover.jpg 680w',
+    coverPosition: 'center',
+    theme: { light: '#c4102f', accent: '#ffea00' },
+    cta: 'See the brand →',
     role: 'Brand designer',
-    summary: 'Five brand identity concepts for Grinitian, presented as a deck.',
+    summary: 'Five identities for a granite sourcing brand, and the one the client chose.',
     tools: ['Figma'],
   },
   {
     id: 'akshara-sanjeevani-branding',
     type: 'branding',
-    title: 'Akshara Sanjeevani — Branding',
-    coverTitle: 'Akshara Sanjeevani',
-    embed:
-      'https://embed.figma.com/slides/29x48D4vNTvdqSDQTXRQNZ/Akshara-Sanjeevani---Branding?node-id=1-37&embed-host=share',
-    href: 'https://www.figma.com/deck/29x48D4vNTvdqSDQTXRQNZ',
-    hrefLabel: 'Open in Figma ↗',
+    title: 'Akshara Sanjeevani',
+    caseStudy: 'akshara-sanjeevani-branding',
+    cover: '/work/brand/akshara/cover.jpg',
+    coverSet: '/work/brand/akshara/cover.jpg 1543w',
+    coverPosition: 'center',
+    theme: { light: '#f15a28', accent: '#ee3c6c' },
+    cta: 'See the brand →',
     role: 'Brand designer',
-    summary: 'A brand identity for Akshara Sanjeevani, presented as a deck.',
+    summary: 'Three identities for the Telugu club at IIT Hyderabad, each starting from the letter అ.',
     tools: ['Figma'],
   },
   {
@@ -233,7 +238,7 @@ export const projects = [
   {
     id: 'penny-wise-expense-tracker',
     type: 'ux',
-    title: 'Penny Wise — Expense Tracking App UX Case Study',
+    title: 'Penny Wise: an expense tracking app',
     caseStudy: 'penny-wise',
     cover: '/work/pennywise/cover.webp',
     coverSet: '/work/pennywise/cover.webp 1400w, /work/pennywise/cover@2x.webp 2800w',
@@ -248,7 +253,7 @@ export const projects = [
   {
     id: 'sahaaya-salesforce-design-challenge',
     type: 'ux',
-    title: 'Sahaaya — Salesforce Design Challenge',
+    title: 'Sahaaya: a Salesforce design challenge',
     caseStudy: 'sahaaya',
     cover: '/work/sahaaya/cover.jpg',
     coverSet: '/work/sahaaya/cover.jpg 1200w, /work/sahaaya/cover@2x.jpg 2400w',
@@ -262,7 +267,7 @@ export const projects = [
   {
     id: 'village-stories-sangameswaram',
     type: 'photography',
-    title: 'Village Stories — Sangameswaram',
+    title: 'Village Stories: Sangameswaram',
     coverTitle: 'Village Stories',
     cta: 'View project ▶',
     embed: 'https://www.behance.net/embed/project/246038191?ilo0=1',
@@ -278,11 +283,12 @@ export const projects = [
 // all-projects page). Use ids from `projects` above. The first one is shown as
 // a wide lead card across the full width, the rest two across.
 export const featuredIds = [
-  'progressflow',
   '6th-mobile-studies-congress',
   'deepak-john-mathew',
   // 'pedagogy-playcards',
   'dic-iith',
+  // private, so it comes last: nobody's first look should be a locked door
+  'progressflow',
 ];
 export const featuredProjects = featuredIds.map((id) => projects.find((p) => p.id === id));
 

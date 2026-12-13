@@ -144,6 +144,12 @@ input:focus-visible,
   border-radius: var(--radius-sm);
 }
 
+/* A page's title is focused on arrival so screen readers announce it. It isn't
+   something to act on, so it gets no ring. */
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -85,7 +85,7 @@ export const projects = [
     cover: '/work/congress.jpg',
     coverHd: true,
     stage: { image: '/work/congress-cutout.webp', light: '#0a5bff', accent: '#14ff5a' },
-    caseStudyButton: 'soon', // later: '6th-mobile-studies-congress'
+    caseStudyButton: '6th-mobile-studies-congress',
     role: 'Solo Designer & Developer',
     year: '2026',
     summary: 'The official site for a live international academic congress at IIT Hyderabad: registration, schedule and speakers.',

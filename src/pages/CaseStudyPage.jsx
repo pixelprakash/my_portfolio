@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import Breadcrumbs from '../components/common/Breadcrumbs';
 import BackButton from '../components/common/BackButton';
 import { LockForm, LockIcon } from '../components/home/LockDialog';
@@ -15,18 +15,31 @@ import styles from './CaseStudyPage.module.css';
 //   { type: 'paragraph', text }
 //   { type: 'list', items: [string | { lead, text }] }   (lead is shown in bold)
 //   { type: 'table', caption, head: [...], rows: [[...]] }
-//   { type: 'figure', src, alt, caption, width, height, narrow?, full?, scroll? }
+//   { type: 'figure', src, alt, caption, width, height, narrow?, medium?, full?, scroll? }
 //       full = a double-size file: sharp screens use it, and a click opens it
 //       scroll = a very tall picture, shown in a frame that scrolls
-//   { type: 'gallery', items: [figure] }                   (figures two across)
+//   { type: 'gallery', items: [figure], columns? }         (two across; columns: 3 for tall screens)
 //   { type: 'board', columns, items: [{ title, tone: 'a' | 'b' | 'plain', notes? | text? }] }
 //       (sticky-note groups in the study's two `theme` colours)
 //   { type: 'note', label?, text }                        (a caveat worth setting apart)
-//   { type: 'stats', items: [{ value, label }] }          (big numbers)
+//   { type: 'stats', items: [{ value, label, highlight? }] }  (big numbers; highlight = on a marker)
+//   { type: 'statement', tone: 'orange' | 'blue', text?, figure?, groups? }
+//       (a full-colour panel, like a slide; groups = [{ title, text?, items? }])
 //   { type: 'steps', items: [{ title, text, part? }] }    (a numbered journey; part = 'design' | 'engineering' adds a link chip)
 //   { type: 'cards', items: [{ kicker, title, text, points?, href, linkLabel, accent? }] }  (large link cards)
+//   { type: 'bars', caption, items: [{ label, display, amount, tone?: 'win' }] }
+//       (bars drawn to scale against the largest amount)
+//   { type: 'versions', caption, items: [{ label, display, detail?, amount, tone?, src, full?, width, height, alt }] }
+//       (one picture at each stage: its size, drawn to scale, above the picture)
+//   { type: 'split', body: [block], figure }              (words beside a tall picture)
+// A study with `layout: 'story'` reads as numbered chapters in a narrow column;
+// it may add `highlights: [{ value, label, win? }]` under the header and
+// `closing: { text, next: { label, href } }` at the end. A figure marked
+// `picked` in a three-across gallery is the chosen one.
 // A study may also have `theme: { light, accent }` (its own two colours), a
-// `hero` picture under the header, and `links: [{ label, href }]` to other sites.
+// `hero` picture under the header (cutout: true for a transparent mock-up), and `links: [{ label, href }]` to other sites.
+// Paragraphs, list items, notes, statements and headings can mark words up:
+//   **bold**   ++bold in the study's colour++   ==marker==   !!warning marker!!
 // A case study can also be split into parts: study.parts holds each part's banner
 // ({ number, kicker, name, blurb, accent }); a section joins one with section.part,
 // and section.group names its heading in the contents list.
@@ -36,8 +49,8 @@ function Picture({ block, sizes, eager = false }) {
   const img = (
     <img
       src={block.src}
-      srcSet={block.full ? `${block.src} ${block.width}w, ${block.full} ${block.width * 2}w` : undefined}
-      sizes={block.full ? sizes : undefined}
+      srcSet={block.full && block.full !== block.src ? `${block.src} ${block.width}w, ${block.full} ${block.width * 2}w` : undefined}
+      sizes={block.full && block.full !== block.src ? sizes : undefined}
       alt={block.alt}
       width={block.width}
       height={block.height}
@@ -50,11 +63,29 @@ function Picture({ block, sizes, eager = false }) {
     <a className={styles.zoom} href={block.full} target="_blank" rel="noopener noreferrer">
       {img}
       <span className={styles.zoomHint} aria-hidden="true">
-        Full size ↗
+        {block.zoomLabel ?? 'Full size'} ↗
       </span>
-      <span className="visually-hidden"> (opens full size in a new tab)</span>
+      <span className="visually-hidden"> (opens larger in a new tab)</span>
     </a>
   );
+}
+
+const MARKS = {
+  '**': (text, key) => <strong key={key} className={styles.lead}>{text}</strong>,
+  '++': (text, key) => <strong key={key} className={styles.accentText}>{text}</strong>,
+  '==': (text, key) => <mark key={key} className={styles.mark}>{text}</mark>,
+  '!!': (text, key) => <mark key={key} className={styles.markAlert}>{text}</mark>,
+};
+
+// "plain ==marked== plain" -> the same words, with the marked ones wrapped
+function rich(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .split(/(\*\*.+?\*\*|\+\+.+?\+\+|==.+?==|!!.+?!!)/)
+    .map((part, i) =>
+      // split() puts the captured (marked) pieces at the odd positions
+      i % 2 ? MARKS[part.slice(0, 2)](part.slice(2, -2), i) : part
+    );
 }
 
 const FIGURE_SIZES = '(min-width: 901px) calc(100vw - 340px), 92vw';
@@ -62,7 +93,9 @@ const GALLERY_SIZES = '(min-width: 901px) calc(50vw - 190px), 92vw';
 
 function Figure({ block, sizes = FIGURE_SIZES }) {
   return (
-    <figure className={`${styles.figure} ${block.narrow ? styles.figureNarrow : ''}`}>
+    <figure
+      className={`${styles.figure} ${block.narrow ? styles.figureNarrow : ''} ${block.medium ? styles.figureMedium : ''} ${block.picked ? styles.figurePicked : ''}`}
+    >
       {block.scroll ? (
         // focusable, so the keyboard can scroll it too
         <div className={styles.scrollFrame} tabIndex={0} role="group" aria-label={block.caption}>
@@ -87,7 +120,7 @@ function Block({ block }) {
             return (
               <li key={lead ?? text}>
                 {lead && <strong className={styles.lead}>{lead} </strong>}
-                {text}
+                {rich(text)}
               </li>
             );
           })}
@@ -135,7 +168,7 @@ function Block({ block }) {
 
     case 'gallery':
       return (
-        <div className={styles.gallery}>
+        <div className={styles.gallery} data-columns={block.columns}>
           {block.items.map((item) => (
             <Figure key={item.src} block={item} sizes={GALLERY_SIZES} />
           ))}
@@ -165,7 +198,7 @@ function Block({ block }) {
       return (
         <p className={styles.note}>
           {block.label && <strong className={styles.lead}>{block.label} </strong>}
-          {block.text}
+          {rich(block.text)}
         </p>
       );
 
@@ -174,7 +207,11 @@ function Block({ block }) {
         <ul className={styles.stats}>
           {block.items.map((item) => (
             <li key={item.label} className={styles.stat}>
-              <span data-skin="numeral" className={styles.statValue}>{item.value}</span>
+              {item.highlight ? (
+                <span className={`${styles.statValue} ${styles.statHot}`}>{item.value}</span>
+              ) : (
+                <span data-skin="numeral" className={styles.statValue}>{item.value}</span>
+              )}
               <span className={styles.statLabel}>{item.label}</span>
             </li>
           ))}
@@ -239,8 +276,86 @@ function Block({ block }) {
         </ul>
       );
 
+    case 'bars': {
+      const most = Math.max(...block.items.map((item) => item.amount));
+      return (
+        <figure className={styles.bars}>
+          <figcaption className={styles.barsCaption}>{block.caption}</figcaption>
+          <ul>
+            {block.items.map((item) => (
+              <li key={item.label} className={styles.bar} data-tone={item.tone}>
+                <span className={styles.barLabel}>{item.label}</span>
+                <span className={styles.barTrack} aria-hidden="true">
+                  <span className={styles.barFill} style={{ '--share': item.amount / most }} />
+                </span>
+                <span className={styles.barValue}>{item.display}</span>
+              </li>
+            ))}
+          </ul>
+        </figure>
+      );
+    }
+
+    case 'versions': {
+      const most = Math.max(...block.items.map((item) => item.amount));
+      return (
+        <figure className={styles.versions}>
+          <figcaption className={styles.barsCaption}>{block.caption}</figcaption>
+          <ul>
+            {block.items.map((item) => (
+              <li key={item.label} className={styles.version} data-tone={item.tone}>
+                <span className={styles.versionSize}>{item.display}</span>
+                <span className={styles.barTrack} aria-hidden="true">
+                  <span className={styles.barFill} style={{ '--share': item.amount / most }} />
+                </span>
+                <span className={styles.versionLabel}>{item.label}</span>
+                <span className={styles.versionDetail}>{item.detail}</span>
+                <Picture block={item} sizes="(min-width: 700px) 320px, 92vw" />
+              </li>
+            ))}
+          </ul>
+        </figure>
+      );
+    }
+
+    case 'split':
+      return (
+        <div className={styles.split}>
+          <div>
+            {block.body.map((inner, i) => (
+              <Block block={inner} key={i} />
+            ))}
+          </div>
+          <Figure block={block.figure} sizes={GALLERY_SIZES} />
+        </div>
+      );
+
+    case 'statement':
+      return (
+        <div
+          className={`${styles.statement} ${block.figure ? styles.statementWithPicture : ''}`}
+          data-tone={block.tone}
+        >
+          {block.text && <p className={styles.statementText}>{rich(block.text)}</p>}
+          {block.groups?.map((group) => (
+            <div key={group.title} className={styles.statementGroup}>
+              <p className={styles.statementTitle}>{group.title}</p>
+              {group.text && <p>{rich(group.text)}</p>}
+              {group.items && (
+                <ul>
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+          {block.figure && <Figure block={block.figure} sizes={GALLERY_SIZES} />}
+        </div>
+      );
+
     default:
-      return <p className={styles.paragraph}>{block.text}</p>;
+      return <p className={styles.paragraph}>{rich(block.text)}</p>;
   }
 }
 
@@ -276,7 +391,7 @@ function scrollToId(id, smooth = true) {
   );
 }
 
-function SectionView({ section, inPart }) {
+function SectionView({ section, inPart, number }) {
   // inside a part the banner is the h2, so its sections are h3s
   const Heading = inPart ? 'h3' : 'h2';
   return (
@@ -285,9 +400,12 @@ function SectionView({ section, inPart }) {
       className={styles.section}
       aria-labelledby={`${section.id}-heading`}
     >
-      <span className="kicker">{section.label}</span>
+      <span className="kicker">
+        {number && <span className={styles.chapter}>{number}</span>}
+        {section.label}
+      </span>
       <Heading id={`${section.id}-heading`} className={styles.sectionHeading}>
-        {section.heading}
+        {rich(section.heading)}
       </Heading>
       {section.body.map((block, i) => (
         <Block block={block} key={i} />
@@ -542,6 +660,17 @@ export default function CaseStudyPage() {
   const sectionIds = visibleSections.map((section) => section.id);
   const activeId = useActiveSection(sectionIds, { navHeight: NAV_HEIGHT });
 
+  // on a phone the contents are one sideways row: keep the current chip in view
+  const contents = useRef(null);
+  useEffect(() => {
+    const list = contents.current;
+    const current = list?.querySelector('[aria-current]');
+    if (!current || list.scrollWidth <= list.clientWidth) return;
+    const left =
+      list.scrollLeft + current.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    list.scrollTo({ left: left - 48, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [activeId]);
+
   useDocumentHead({
     title: study?.title ?? listed?.title ?? 'Case study not found',
     description:
@@ -607,6 +736,8 @@ export default function CaseStudyPage() {
   }
 
   const isBlue = study.accent === 'blue';
+  const story = study.layout === 'story';
+  const chapter = (index) => (story ? String(index + 1).padStart(2, '0') : null);
   const counts = hasParts
     ? Object.fromEntries(
         Object.keys(study.parts).map((key) => [
@@ -623,7 +754,12 @@ export default function CaseStudyPage() {
     : undefined;
 
   return (
-    <article className={styles.page} style={themeVars} onClick={handleClick}>
+    <article
+      className={styles.page}
+      data-layout={study.layout}
+      style={themeVars}
+      onClick={handleClick}
+    >
       <div className="section-container">
         <div className={styles.topRow}>
           <Breadcrumbs
@@ -704,11 +840,22 @@ export default function CaseStudyPage() {
           </header>
 
           {study.hero && (
-            <figure className={styles.hero}>
+            <figure className={`${styles.hero} ${study.hero.cutout ? styles.heroCutout : ''}`}>
               <Picture block={study.hero} sizes="(min-width: 1100px) 52vw, 92vw" eager />
             </figure>
           )}
         </div>
+
+        {study.highlights && (
+          <ul className={styles.glance} aria-label="The project at a glance">
+            {study.highlights.map((item) => (
+              <li key={item.label} data-tone={item.win ? 'win' : undefined}>
+                <span className={styles.glanceValue}>{item.value}</span>
+                <span className={styles.glanceLabel}>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className={styles.layout}>
           <nav className={styles.sidebar} aria-label="Case study contents">
@@ -722,7 +869,7 @@ export default function CaseStudyPage() {
                 onSelect={selectPart}
               />
             )}
-            <ul className={styles.sidebarList}>
+            <ul className={styles.sidebarList} ref={contents}>
               {visibleSections.map((section, index) => {
                 const isActive = section.id === activeId;
                 // a heading in the list whenever a new group starts
@@ -739,6 +886,11 @@ export default function CaseStudyPage() {
                         }`}
                         aria-current={isActive ? 'location' : undefined}
                       >
+                        {story && (
+                          <span className={styles.chapter} aria-hidden="true">
+                            {chapter(index)}
+                          </span>
+                        )}
                         {section.label}
                       </a>
                     </li>
@@ -750,7 +902,8 @@ export default function CaseStudyPage() {
 
           <div className={styles.content}>
             {study.sections.map((section, index) => {
-              if (!section.part) return <SectionView key={section.id} section={section} />;
+              if (!section.part)
+                return <SectionView key={section.id} section={section} number={chapter(index)} />;
               // the parts are shown together, once, where the first one starts
               if (index !== firstPartIndex) return null;
               return (
@@ -764,6 +917,29 @@ export default function CaseStudyPage() {
                 />
               );
             })}
+
+            {study.closing && (
+              <div className={styles.closing}>
+                <p className={styles.closingText}>{study.closing.text}</p>
+                <div className={styles.closingLinks}>
+                  {study.links && (
+                    <a
+                      className={styles.studyLinkMain}
+                      data-skin="pill-primary"
+                      href={study.links[0].href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {study.links[0].label} <span aria-hidden="true">↗</span>
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  )}
+                  <Link className={styles.studyLink} to={study.closing.next.href}>
+                    {study.closing.next.label} <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

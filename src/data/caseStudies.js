@@ -1,128 +1,16 @@
+import { mobileStudiesCongress } from './congressCaseStudy';
 import { pennyWise, sahaaya } from './uxCaseStudies';
 
-// The two UX studies (Penny Wise, Sahaaya) live in uxCaseStudies.js. The
-// 6th Mobile Studies Congress and Deepak John Mathew ones are real, compiled from the
-// project's actual git history (142 commits, Dec 2025 – Aug 2026) at
-// ~/6th mobile conf/mcv3/mcv3 — edit freely, this is a first draft.
+// The two UX studies (Penny Wise, Sahaaya) live in uxCaseStudies.js and the 6th
+// Mobile Studies Congress one in congressCaseStudy.js. The Deepak John Mathew one
+// is compiled from that project's git history — edit freely, it is a first draft.
 // The rest are placeholders — replace summary/section copy with real
 // project write-ups — the shape (slug, sections with id/label) is what the
 // app relies on.
 export const caseStudies = [
   pennyWise,
   sahaaya,
-  {
-    slug: '6th-mobile-studies-congress',
-    tag: 'Design + Dev',
-    title: '6th Mobile Studies Congress',
-    summary:
-      'The official website for a live international academic congress at IIT Hyderabad — designed, built, secured, and iterated on solo across 142 commits over 8 months.',
-    role: 'Solo Designer & Developer',
-    timeline: '8 months (Dec 2025 – Aug 2026)',
-    timelineShort: '8 months',
-    tools: ['React', 'Vite', 'Bootstrap 5', 'React Router', 'Spline', 'EmailJS', 'Vercel'],
-    coverAlt:
-      'Homepage of the 6th Mobile Studies Congress website with a 3D particle hero, countdown timer, and keynote speaker cards',
-    accent: 'blue',
-    sections: [
-      {
-        id: 'context',
-        label: 'Context',
-        heading: 'Why this project',
-        body: [
-          {
-            type: 'paragraph',
-            text: 'The 6th Mobile Studies Congress is a real international academic conference (Aug 21–23, 2026), hosted by the Department of Design at IIT Hyderabad and organized by Mobile Studies International. Its program committee spans 16 researchers across 8+ countries — University of Salerno, McGill, Swinburne, AJKMCRC, Zhejiang Wanli University, Daffodil International University, and more. It needed a public website credible enough to sit next to those institutions, handling registration, an evolving multi-day schedule, and event logistics.',
-          },
-        ],
-      },
-      {
-        id: 'problem-space',
-        label: 'Problem space',
-        heading: 'A site that had to keep moving',
-        body: [
-          {
-            type: 'paragraph',
-            text: "This wasn't a launch-and-forget page — it was a living site through the entire run-up to the event. Keynote speakers were still being confirmed in July. Schedule days were reshuffled a month out. Travel and accommodation details changed repeatedly. The site had to stay genuinely editable and resilient to that churn, not a one-off static build.",
-          },
-        ],
-      },
-      {
-        id: 'design-build',
-        label: 'Design & Build',
-        heading: 'What I built',
-        body: [
-          {
-            type: 'paragraph',
-            text: 'I designed and built the entire site solo, end to end — every one of the 142 commits, from the first scaffold in December 2025 through final pre-event polish in August 2026, is mine. Built on React 19 + Vite with Bootstrap 5 for layout and React Router for six pages: Home, the hosting department, Important Dates, Venue, Contact, and a 404.',
-          },
-          {
-            type: 'list',
-            items: [
-              'A 3D interactive particle hero (Spline) with animated heading text',
-              'A live countdown to the opening day, and a ticker surfacing registration and travel-clearance deadlines',
-              'Keynote speaker cards that reveal talk titles on hover',
-              'A multi-day schedule, including a hybrid roundtable with cross-timezone timings for international speakers',
-              'Site-wide search with a custom cursor, added in the final pre-event sprint',
-            ],
-          },
-        ],
-      },
-      {
-        id: 'hardening',
-        label: 'Hardening',
-        heading: 'Hardening it for a live domain',
-        body: [
-          {
-            type: 'paragraph',
-            text: "Since this sits on a public domain tied to a real institution, I ran a dedicated security and performance pass rather than treating it as a one-off build: a Content-Security-Policy scoped to the exact third-party origins the site actually talks to (Spline, YouTube, EmailJS, Humanitix ticketing, Google Fonts, Vercel) instead of a blanket allow, plus X-Frame-Options, HSTS, Referrer-Policy, and Permissions-Policy headers. Getting the CSP right without breaking the Spline embed took a concentrated debugging stretch — around a dozen commits in a single day tuning unsafe-eval and frame-src rules.",
-          },
-          {
-            type: 'list',
-            items: [
-              'Code-splitting and lazy loading for the page bundles',
-              'Speaker and gallery images converted to WebP with async decoding',
-              'DNS-prefetch/preconnect for every third-party host',
-              'Schema.org Event + WebSite structured data, sitemap.xml, robots.txt',
-              'A dedicated accessibility pass across the site',
-            ],
-          },
-        ],
-      },
-      {
-        id: 'shipping',
-        label: 'Shipping',
-        heading: 'Shipping against a moving calendar',
-        body: [
-          {
-            type: 'paragraph',
-            text: 'Because the event calendar kept moving, the site had to move with it: speaker names and prefixes were corrected in place multiple times, the day-by-day schedule was rebuilt several times as sessions were confirmed and swapped, and features like the brochure download, venue tags, and search kept landing in the final month before the congress. That cadence — real, dated commits running from December through the week before the event — is closer to running a small piece of live infrastructure than shipping a one-time build.',
-          },
-        ],
-      },
-      {
-        id: 'results',
-        label: 'Results',
-        heading: 'Where it stands',
-        body: [
-          {
-            type: 'paragraph',
-            text: 'Live at the congress domain ahead of the August 21–23, 2026 event, handling registration hand-off to Humanitix, the public presence for an international program committee, and the full multi-day schedule for attendees — 142 commits, solo, over 8 months.',
-          },
-        ],
-      },
-      {
-        id: 'retrospective',
-        label: 'Retrospective',
-        heading: 'What I’d do differently',
-        body: [
-          {
-            type: 'paragraph',
-            text: "The biggest lesson was scoping the Content-Security-Policy from day one instead of retrofitting it — the June security pass took far longer than it should have because third-party integrations (Spline, EmailJS, the ticketing embed) were added before the policy existed to account for them. Next time, security headers go in during the first scaffold, not months later.",
-          },
-        ],
-      },
-    ],
-  },
+  mobileStudiesCongress,
   // Compiled from the project's git history (31 commits, Feb – Oct 2026) at
   // ~/djn2/djn and the live site at djn.vercel.app — first draft, edit freely.
   {

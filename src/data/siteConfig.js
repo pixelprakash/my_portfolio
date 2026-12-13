@@ -23,24 +23,25 @@ export const siteConfig = {
   location: 'Hyderabad, India',
 
   social: {
-    github: 'https://github.com/pixelprakash',
+    // Hidden for now. To show the link everywhere again, put the address back:
+    // github: 'https://github.com/pixelprakash',
+    github: '',
     linkedin: 'https://www.linkedin.com/in/suryaprakashmusunuri/',
     twitter: 'https://twitter.com/your-username',
   },
 
   navItems: [
     { label: 'Home', href: '/' },
-    { label: 'Work', href: '/#work' },
-    { label: 'About', href: '/#about' },
+    { label: 'Work', href: '/work' },
+    { label: 'About', href: '/about' },
     // { label: 'Testimonials', href: '/#testimonials' },
-    { label: 'Contact', href: '/#contact' },
+    { label: 'Contact', href: '/contact' },
   ],
 
   footerLinks: [
-    { label: 'Work', href: '/#work' },
-    { label: 'All projects', href: '/work' },
-    { label: 'About', href: '/#about' },
-    { label: 'GitHub', href: 'https://github.com/pixelprakash' },
+    { label: 'Work', href: '/work' },
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
     // { label: 'Testimonials', href: '/#testimonials' },
   ],
 };

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { about } from '../../data/about';
 import { siteConfig } from '../../data/siteConfig';
 import Reveal from '../common/Reveal';
@@ -44,6 +45,7 @@ export default function About() {
           </Reveal>
 
           <p className={styles.links}>
+            <Link to="/about">More about me →</Link>
             {about.resumeHref && (
               <a href={about.resumeHref} download>
                 Download resume
@@ -52,9 +54,11 @@ export default function About() {
             <a href={siteConfig.social.linkedin} target="_blank" rel="noopener noreferrer">
               LinkedIn ↗<span className="visually-hidden"> (opens in a new tab)</span>
             </a>
-            <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer">
-              GitHub ↗<span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
+            {siteConfig.social.github && (
+              <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer">
+                GitHub ↗<span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            )}
           </p>
         </div>
       </div>

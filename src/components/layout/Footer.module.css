@@ -17,6 +17,17 @@
   background: var(--color-border-strong);
 }
 
+/* just the links and the name */
+.brief {
+  padding-top: 0;
+}
+
+.brief .bottom {
+  margin-top: 0;
+  padding-top: var(--space-6);
+  border-top: 0;
+}
+
 .footer .heading {
   max-width: 18em;
   font-family: var(--font-serif, var(--font-display));

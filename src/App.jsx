@@ -6,6 +6,8 @@ import HomePage from './pages/HomePage';
 import CaseStudyPage from './pages/CaseStudyPage';
 import AllProjectsPage from './pages/AllProjectsPage';
 import BrandPage from './pages/BrandPage';
+import AboutPage from './pages/AboutPage';
+import ContactPage from './pages/ContactPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { getUiVersion } from './lib/uiVersion';
 import Opening from './v2/Opening';
@@ -68,6 +70,8 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="work" element={<AllProjectsPage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="contact" element={<ContactPage />} />
             <Route path="work/granitian-branding" element={<BrandPage key="granitian" slug="granitian-branding" />} />
             <Route
               path="work/akshara-sanjeevani-branding"

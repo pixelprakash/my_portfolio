@@ -129,6 +129,17 @@ export const projects = [
     role: 'Designer & Developer',
     summary: 'The website for the Design Innovation Centre at IIT Hyderabad.',
   },
+  {
+    id: 'innomission',
+    type: 'website',
+    title: 'InnoMission',
+    href: 'https://www.innomission.in/',
+    cover: '/work/innomission.jpg',
+    coverSet: '/work/innomission.jpg 1800w',
+    stage: { image: '/work/innomission-cutout.webp', light: '#ff4a30', accent: '#8a3f8f' },
+    role: 'Designer & Developer',
+    summary: 'A platform connecting academia, industry and government for open innovation.',
+  },
   // Hidden for now (NDA project). To bring it back, uncomment this entry and
   // the 'pedagogy-playcards' line in featuredIds below.
   // {

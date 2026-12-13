@@ -11,6 +11,10 @@ const FEATURED_SIZES = '(min-width: 1280px) 600px, (min-width: 700px) 46vw, 92vw
 // The lead card spans the full width, with its cover in the left 55%.
 const LEAD_SIZES = '(min-width: 900px) 55vw, 92vw';
 const PLACES = ['lead', 'half', 'half', 'strip'];
+// three of the projects not shown here, kept in a small pile by the link to them
+const PILE = ['granitian-branding', 'penny-wise-expense-tracker', 'golden-age-industrial-design']
+  .map((id) => projects.find((project) => project.id === id)?.cover)
+  .filter(Boolean);
 
 // The home page's work section: the projects picked to be looked at first, each
 // set in its own place. Everything else is one click away on the
@@ -28,9 +32,19 @@ export default function FeaturedWork() {
             </h2>
           </Reveal>
 
-          <Link to="/work" className={styles.topLink}>
-            All {projects.length} projects
-            <span aria-hidden="true">→</span>
+          <Link to="/work" className={styles.rest}>
+            <span className={styles.pile} aria-hidden="true">
+              {PILE.map((cover) => (
+                <img key={cover} src={cover} alt="" loading="lazy" decoding="async" />
+              ))}
+            </span>
+            <span className={styles.restText}>
+              <span className={styles.restTitle}>All {projects.length} projects</span>
+              <span className={styles.restNote}>Websites, brands, apps, film and photos</span>
+            </span>
+            <span className={styles.restArrow} aria-hidden="true">
+              →
+            </span>
           </Link>
         </div>
 

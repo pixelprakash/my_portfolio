@@ -23,11 +23,14 @@ export default function Navbar() {
     offset: NAV_HEIGHT,
   });
   const isActive = (item) => {
-    // the all-projects page and the case studies belong to "Work"
-    if (pathname.startsWith('/work')) return item.href === '/#work';
-    if (!onHome) return false;
-    const id = item.href.split('#')[1] ?? null;
-    return id === activeSection;
+    if (item.href === '/') return onHome && !activeSection;
+    // Each page owns its item ("Work" takes the case studies too). On the home
+    // page the item also lights up while its section is being read.
+    return (
+      pathname === item.href ||
+      pathname.startsWith(`${item.href}/`) ||
+      activeSection === item.href.slice(1)
+    );
   };
 
   useEffect(() => {

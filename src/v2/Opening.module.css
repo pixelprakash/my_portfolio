@@ -1,0 +1,154 @@
+/* Solid until the hero's first frame, then clear: the pictures underneath are
+   the hero itself. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #000;
+  cursor: pointer;
+}
+
+.playing {
+  background: transparent;
+}
+
+/* the hero stops at the navbar, so the strip above it is blacked out here
+   until the navbar is on its way */
+.playing::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--nav-height);
+  background: #000;
+  animation: clear 600ms 2950ms ease forwards;
+}
+
+/* Sits under the lenses, which the camera holds a little above the middle. */
+.name {
+  position: absolute;
+  /* the camera's mid-point, then past the lower edge of the lenses, whose
+     height follows the screen's width */
+  top: calc(var(--nav-height) + (100vh - var(--nav-height)) * 0.44 + min(8.4vw, 17vh) + 42px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 var(--container-padding);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 5.4vw, 3.8rem);
+  line-height: 1.1;
+  color: #f4f2ee;
+  animation: leave 420ms 1850ms ease-in forwards;
+}
+
+.word {
+  display: inline-block;
+  margin: 0 0.13em;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  animation: settle 760ms calc(420ms + var(--i) * 34ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.skip {
+  position: absolute;
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  right: var(--container-padding);
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border-bottom: 1px solid rgba(244, 242, 238, 0.35);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgba(244, 242, 238, 0.78);
+  cursor: pointer;
+  /* gone before the page's own controls arrive under it */
+  animation: clear 350ms 2900ms ease forwards;
+}
+
+.skip:hover {
+  border-color: #f4f2ee;
+  color: #f4f2ee;
+}
+
+/* ── The page around the hero: held back, then brought in from its own side ──
+   !important so that it wins over the entrance animations these already have;
+   `translate` so that it doesn't disturb their transforms. */
+:global(html.opening) :global([data-opening]) {
+  opacity: 0 !important;
+}
+
+:global(html.opening) :global([data-opening='nav']) {
+  translate: 0 -100%;
+}
+
+:global(html.opening) :global([data-opening='left']) {
+  translate: -7vw 0;
+}
+
+:global(html.opening) :global([data-opening='right']) {
+  translate: 7vw 0;
+}
+
+:global(html.opening) :global([data-opening='up']) {
+  translate: 0 28px;
+}
+
+/* the year bars fill when they arrive, not unseen beforehand */
+:global(html.opening:not(.opening-reveal)) :global([data-opening='up']) * {
+  animation-play-state: paused !important;
+}
+
+:global(html.opening.opening-reveal)
+  :global([data-opening]:not([data-opening='photo'])) {
+  opacity: 1 !important;
+  translate: 0 0;
+  transition:
+    opacity 800ms ease var(--arrive, 0ms),
+    translate 1150ms cubic-bezier(0.16, 1, 0.3, 1) var(--arrive, 0ms) !important;
+}
+
+:global([data-opening='right']) {
+  --arrive: 120ms;
+}
+
+:global([data-opening='up']) {
+  --arrive: 320ms;
+}
+
+:global([data-opening='nav']) {
+  --arrive: 520ms;
+}
+
+/* the pills come last, once the palms have arrived */
+:global([data-opening='fade']) {
+  --arrive: 650ms;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.45em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}

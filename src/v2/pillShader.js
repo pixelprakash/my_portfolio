@@ -39,6 +39,14 @@ export const fragment = /* glsl */ `
   uniform vec2 uWorld;     // how far each pill's world has spread: blue, red
   uniform vec2 uLift;      // how far each pill has left the palm
   uniform float uTop;      // which world is drawn over the other: 0 blue, 1 red
+  // the opening (see openingClock.js). At rest: zoom, dolly, iris and glass are 1.
+  uniform float uZoom;     // camera zoom, centred on the eyes
+  uniform float uDolly;    // 0 = the eyes held mid-screen, 1 = where they belong
+  uniform float uMid;      // "mid-screen", in CSS px from the top of the canvas
+  uniform float uIris;     // how far the scene has opened out from the lenses
+  uniform vec2 uLensOn;    // each lens lighting up
+  uniform float uGlow;     // light streaming through the lenses
+  uniform float uGlass;    // how much of the ribbed glass is there
   varying vec2 vUv;
 
   const float CROP = ${n(CROP)};
@@ -195,7 +203,7 @@ export const fragment = /* glsl */ `
     float local = fract(p.x / rib + 0.02 * sin(uTime * 0.4)) - 0.5;
     // gentle over the face so it still reads; stronger further out
     float away = smoothstep(0.1, 0.46, length((f - FACE) * vec2(1.0, 1.15)));
-    float strength = mix(mix(0.34, 1.35, away), 0.1, calm) + settle * settle * 7.0;
+    float strength = (mix(mix(0.34, 1.35, away), 0.1, calm) + settle * settle * 7.0) * uGlass;
     float shift = local * rib * strength / uFrame.z;
     float fringe = 0.0012 * (1.0 - calm);
 
@@ -212,7 +220,7 @@ export const fragment = /* glsl */ `
     vec3 treated = mix(vec3(lum) * vec3(0.97, 0.99, 1.04), key * lum * 1.75, edge * 0.82 * (1.0 - calm * 0.55));
     treated += key * edge * smoothstep(0.35, 0.95, lum) * 0.22 * (1.0 - calm);
     treated *= 0.94 + 0.12 * (1.0 - abs(local) * 2.0) * (1.0 - calm);
-    treated += pow(abs(local) * 2.0, 9.0) * 0.07 * (0.35 + lum) * (1.0 - calm);
+    treated += pow(abs(local) * 2.0, 9.0) * 0.07 * (0.35 + lum) * (1.0 - calm) * uGlass;
 
     // the pills keep their own colour while they rest in the palms
     float rest = max(pillArea(f, PILL_B) * (1.0 - uLift.x), pillArea(f, PILL_R) * (1.0 - uLift.y));
@@ -438,8 +446,43 @@ export const fragment = /* glsl */ `
     return vec2(inside, front);
   }
 
+  /* ───────────── the opening: inside the lenses ───────────── */
+
+  float lensRim(vec2 f, vec2 c) {
+    vec2 q = (f - c) / LENS_SIZE;
+    float edge = dot(q * q, q * q) + 0.25 * dot(q, q);
+    return exp(-pow((edge - 0.82) * 3.4, 2.0));
+  }
+
+  // only the two lenses at first, then the rest of the scene opens around them
+  vec3 throughLenses(vec3 col, vec2 p, float away) {
+    vec2 f = (p - uFrame.xy) / uFrame.zw;
+    float lens = max(lensShape(f, LENS_L) * uLensOn.x, lensShape(f, LENS_R) * uLensOn.y);
+    float reveal = uIris >= 1.0 ? 1.0 : 1.0 - smoothstep(uIris * 1.25 - 0.25, uIris * 1.25, away);
+
+    // the beams, caught in the glass and running outwards
+    float out_ = abs(f.x - EYES.x);
+    float t = (f.y - EYES.y) / (LENS_SIZE.y * 0.82) + out_ * out_ * 9.0 - 0.1;
+    float flow = noise(out_ * 46.0 - uTime * 2.4 + floor((t + 3.0) * 7.0) * 7.3);
+    float strands = 0.62 + 0.38 * sin((t + 3.0) * 30.0);
+    vec3 light = spectrum(clamp(t, -1.0, 1.0)) * exp(-t * t * 1.15) * (0.3 + flow) * strands;
+    col += light * lens * uGlow;
+
+    col *= max(reveal, lens);
+
+    // each lens is edged in its pill's colour while it is all there is
+    float alone = 1.0 - reveal;
+    col += mix(CYAN, ICE, 0.3) * lensRim(f, LENS_L) * uLensOn.x * alone * 0.8;
+    col += mix(CORAL, AMBER, 0.25) * lensRim(f, LENS_R) * uLensOn.y * alone * 0.8;
+    return col;
+  }
+
   void main() {
-    vec2 p0 = vec2(vUv.x, 1.0 - vUv.y) * uRes;
+    vec2 screen = vec2(vUv.x, 1.0 - vUv.y) * uRes;
+    vec2 eye = uFrame.xy + EYES * uFrame.zw;
+    vec2 anchor = mix(vec2(uRes.x * 0.5, uMid), eye, uDolly);
+    // the camera: at rest this is the screen position itself
+    vec2 p0 = eye + (screen - anchor) / uZoom;
     vec2 blue = spreadFrom(p0, PILL_B, uWorld.x);
     vec2 red = spreadFrom(p0, PILL_R, uWorld.y);
 
@@ -496,7 +539,11 @@ export const fragment = /* glsl */ `
     col = drawPill(col, p0, PILL_B, uLift.x, 0.147, vec3(0.0, 0.3, 0.86), vec3(0.0, 0.5, 0.94), vec3(0.1, 0.6, 1.0), 0.0);
     col = drawPill(col, p0, PILL_R, uLift.y, 0.062, vec3(0.96, 0.1, 0.11), vec3(0.7, 0.0, 0.05), vec3(1.0, 0.2, 0.13), 0.5);
 
-    col += (hash2(p0 + fract(uTime) * 61.7) - 0.5) * 0.028; // film grain
+    if (uIris < 1.0 || uGlow > 0.001) {
+      col = throughLenses(col, p0, length(screen - anchor) / length(uRes));
+    }
+
+    col += (hash2(screen + fract(uTime) * 61.7) - 0.5) * 0.028; // film grain
     gl_FragColor = vec4(col, 1.0);
   }
 `;

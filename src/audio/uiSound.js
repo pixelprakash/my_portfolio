@@ -1,6 +1,6 @@
 // Site-wide interface sound: a tiny procedural synth that gives every
-// interaction a short, quiet "machine" cue (hover ticks, confirm blips,
-// page sweeps...). Nothing is a sample; everything is built
+// interaction a short, quiet cue in one "glass and air" voice (crystal ticks,
+// soft pulses, stereo sweeps). Nothing is a sample; everything is built
 // from oscillators and filtered noise so it adds no bytes to the page.
 //
 // It is strictly opt-in. The opening screen's "red pill" turns it on; the
@@ -54,7 +54,6 @@ function persist(value) {
 }
 
 const midi = (note) => 440 * Math.pow(2, (note - 69) / 12);
-const rand = (a, b) => a + Math.random() * (b - a);
 
 // ── Store (for React's useSyncExternalStore) ──
 export function subscribeSound(listener) {
@@ -79,7 +78,7 @@ let clipCurve = null;
 function impulseFor(context) {
   const rate = context.sampleRate;
   if (!impulseCache.has(rate)) {
-    const length = Math.floor(rate * 1.3);
+    const length = Math.floor(rate * 2.4);
     const impulse = context.createBuffer(2, length, rate);
     for (let c = 0; c < 2; c++) {
       const data = impulse.getChannelData(c);
@@ -87,7 +86,9 @@ function impulseFor(context) {
         // fade the first ~12ms in: an impulse that starts at full level turns
         // every note attack into a sharp early reflection
         const onset = Math.min(1, i / (rate * 0.012));
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3.2) * onset;
+        // averaged with the sample before it: takes the grit off the tail
+        const white = Math.random() * 2 - 1;
+        data[i] = (white + (data[i - 1] ?? 0)) * 0.5 * Math.pow(1 - i / length, 3.6) * onset;
       }
     }
     impulseCache.set(rate, impulse);
@@ -149,7 +150,7 @@ function createGraph(context) {
   const ambientGain = context.createGain();
   ambientGain.connect(masterGain);
 
-  // a short, bright room, so the blips feel like they're inside a machine
+  // a wide, airy room
   const wet = context.createGain();
   wet.gain.value = 0.7;
   wet.connect(compressor);
@@ -158,24 +159,42 @@ function createGraph(context) {
   room.buffer = impulseFor(context);
   room.connect(wet);
 
-  const delay = context.createDelay(1);
-  delay.delayTime.value = 0.17;
+  // a ping-pong echo: each repeat crosses to the other ear
+  const echoIn = context.createGain();
+  const left = context.createDelay(1);
+  const right = context.createDelay(1);
+  left.delayTime.value = 0.18;
+  right.delayTime.value = 0.18;
+  const damp = context.createBiquadFilter();
+  damp.type = 'lowpass';
+  damp.frequency.value = 3400;
   const feedback = context.createGain();
-  feedback.gain.value = 0.32;
-  const delayTone = context.createBiquadFilter();
-  delayTone.type = 'lowpass';
-  delayTone.frequency.value = 2400;
-  delay.connect(delayTone);
-  delayTone.connect(feedback);
-  feedback.connect(delay);
-  delayTone.connect(wet);
+  feedback.gain.value = 0.36;
+  echoIn.connect(left);
+  left.connect(damp);
+  damp.connect(right);
+  right.connect(feedback);
+  feedback.connect(left);
+  [
+    [damp, -0.7],
+    [right, 0.7],
+  ].forEach(([tap, side]) => {
+    if (!context.createStereoPanner) {
+      tap.connect(wet);
+      return;
+    }
+    const panner = context.createStereoPanner();
+    panner.pan.value = side;
+    tap.connect(panner);
+    panner.connect(wet);
+  });
 
   return {
     master: masterGain,
     ambient: ambientGain,
     wetBus: wet,
     reverb: room,
-    echo: delay,
+    echo: echoIn,
     noise: noiseFor(context),
     entry,
   };
@@ -370,322 +389,147 @@ function hiss({
   track(source, start + dur + 0.05, start);
 }
 
-// An FM bell / pluck: a sine carrier whose frequency is shaken by a second
-// oscillator, with the shaking dying away faster than the note. That gives
-// the bright metallic strike of a glass or tine instrument that a plain
-// oscillator can't: `ratio` picks the colour (2 = warm bell, 3.5 = glassy,
-// 1 = hollow), `index` how hard the strike is.
-function fm({
-  f,
-  ratio = 2,
-  index = 2,
-  t = 0,
-  dur = 0.25,
-  peak = 0.05,
-  attack = 0.002,
-  ...routing
-}) {
-  const start = ctx.currentTime + t;
-  const carrier = ctx.createOscillator();
-  carrier.frequency.value = f;
-  const modulator = ctx.createOscillator();
-  modulator.frequency.value = f * ratio;
+// ── The palette: glass and air ──
+// Futuristic here means clean: crystal tones, air moving across the stereo
+// field and a soft low pulse under the confirms. No buzz and no square waves.
 
-  const depth = ctx.createGain();
-  depth.gain.setValueAtTime(f * index, start);
-  depth.gain.exponentialRampToValueAtTime(Math.max(1, f * index * 0.01), start + dur * 0.45);
-  modulator.connect(depth);
-  depth.connect(carrier.frequency);
-
-  const gain = ctx.createGain();
-  envelope(gain.gain, start, dur, peak, attack);
-  carrier.connect(gain);
-  connectOut(gain, { ...routing, t: start, dur });
-
-  carrier.start(start);
-  modulator.start(start);
-  track(carrier, start + dur + 0.05, start);
-  track(modulator, start + dur + 0.05, start);
+// A glass strike: a sine with two quiet, inharmonic overtones that die sooner,
+// so it rings like crystal instead of beeping.
+function glass({ f, dur = 0.3, peak = 0.06, attack = 0.004, wet = 0.35, ...routing }) {
+  const strike = { ...routing, attack, wet };
+  tone({ ...strike, f0: f, dur, peak });
+  tone({ ...strike, f0: f * 2.756, dur: dur * 0.45, peak: peak * 0.2 });
+  tone({ ...strike, f0: f * 5.404, dur: dur * 0.2, peak: peak * 0.07 });
 }
 
-// ── The sci-fi palette ──
-// Ring modulation (carrier x modulator at an inharmonic ratio) is the classic
-// "robot" timbre: metallic sidebands with no natural harmonic series.
-function ring({
-  f,
-  ratio = 1.41,
-  t = 0,
-  dur = 0.12,
-  peak = 0.05,
-  attack = 0.004,
-  glide = 0,
-  ...routing
-}) {
-  const start = ctx.currentTime + t;
-  const carrier = ctx.createOscillator();
-  carrier.frequency.setValueAtTime(f * (1 + glide), start);
-  if (glide) carrier.frequency.exponentialRampToValueAtTime(f, start + Math.min(dur, 0.05));
-  const modulator = ctx.createOscillator();
-  modulator.frequency.value = f * ratio;
-
-  // the modulator drives the gain of a node whose own gain is 0: a ring mod
-  const product = ctx.createGain();
-  product.gain.value = 0;
-  modulator.connect(product.gain);
-  carrier.connect(product);
-
-  const gain = ctx.createGain();
-  envelope(gain.gain, start, dur, peak, attack);
-  product.connect(gain);
-  connectOut(gain, { ...routing, t: start, dur });
-
-  carrier.start(start);
-  modulator.start(start);
-  track(carrier, start + dur + 0.05, start);
-  track(modulator, start + dur + 0.05, start);
+// Two sines a few cents apart, one in each ear: a note that slowly beats.
+function shimmer({ f, spread = 0.6, wet = 0.6, ...voice }) {
+  tone({ ...voice, f0: f, detune: -7, pan: -spread, wet });
+  tone({ ...voice, f0: f, detune: 7, pan: spread, wet });
 }
 
-// A sonar ping: a clean sine strike with a metallic inharmonic partial, long
-// decay, thrown into the echo and the room.
-function ping({ f, t = 0, dur = 0.9, peak = 0.06, ...routing }) {
-  tone({ f0: f * 1.012, f1: f, t, dur, peak, attack: 0.003, wet: 0.5, echoSend: 0.4, ...routing });
-  fm({ f: f * 2.01, ratio: 2.76, index: 0.7, t, dur: dur * 0.4, peak: peak * 0.35, wet: 0.5, ...routing });
-}
-
-// A servo / actuator: a low sawtooth through a narrow resonant filter that
-// sweeps, the "whirr" of something small and precise moving.
-function servo({
-  f0 = 900,
-  f1 = 2400,
-  q = 8,
-  pitch = 100,
-  t = 0,
-  dur = 0.1,
-  peak = 0.03,
-  attack = 0.012,
-  ...routing
-}) {
-  const start = ctx.currentTime + t;
-  const osc = ctx.createOscillator();
-  osc.type = 'sawtooth';
-  osc.frequency.value = pitch;
-  const biquad = ctx.createBiquadFilter();
-  biquad.type = 'bandpass';
-  biquad.Q.value = q;
-  biquad.frequency.setValueAtTime(f0, start);
-  biquad.frequency.exponentialRampToValueAtTime(f1, start + dur);
-  const gain = ctx.createGain();
-  envelope(gain.gain, start, dur, peak * 6, attack); // the narrow filter eats level
-  osc.connect(biquad);
-  biquad.connect(gain);
-  connectOut(gain, { ...routing, t: start, dur });
-  osc.start(start);
-  track(osc, start + dur + 0.05, start);
-}
-
-// A synthetic voice syllable: a buzzing "glottal" sawtooth through two
-// formant filters that glide between vowels. Not words, just the sense of
-// something intelligent acknowledging you.
-const VOWELS = {
-  ah: [800, 1150],
-  ee: [290, 2250],
-  oo: [320, 800],
-  oh: [520, 900],
-  eh: [530, 1840],
-};
-function vowel({
-  pitch = 110,
-  from = 'ah',
-  to = from,
-  t = 0,
-  dur = 0.25,
-  peak = 0.04,
-  attack = 0.03,
-  ...routing
-}) {
-  const start = ctx.currentTime + t;
-  const source = ctx.createOscillator();
-  source.type = 'sawtooth';
-  source.frequency.setValueAtTime(pitch, start);
-  source.frequency.linearRampToValueAtTime(pitch * 0.96, start + dur);
-
-  const mix = ctx.createGain();
-  mix.gain.value = 5; // bandpassed saw is quiet; make it up here
-  [0, 1].forEach((k) => {
-    const formant = ctx.createBiquadFilter();
-    formant.type = 'bandpass';
-    formant.Q.value = k ? 9 : 6;
-    formant.frequency.setValueAtTime(VOWELS[from][k], start);
-    formant.frequency.linearRampToValueAtTime(VOWELS[to][k], start + dur * 0.8);
-    const level = ctx.createGain();
-    level.gain.value = k ? 0.7 : 1;
-    source.connect(formant);
-    formant.connect(level);
-    level.connect(mix);
-  });
-
-  const gain = ctx.createGain();
-  envelope(gain.gain, start, dur, peak, attack);
-  mix.connect(gain);
-  connectOut(gain, { ...routing, t: start, dur });
-  source.start(start);
-  track(source, start + dur + 0.05, start);
-}
-
-// A burst of fast, quantised data blips, rising or falling through the
-// pentatonic scale, sweeping across the stereo field: "computing".
-const DATA_NOTES = [76, 79, 81, 84, 86, 88, 91, 93, 96];
-function flutter({ count = 9, step = 0.024, t = 0, dir = 1, peak = 0.02, from = -0.7, to = 0.7 }) {
-  for (let i = 0; i < count; i++) {
-    const k = dir >= 0 ? i / (count - 1) : 1 - i / (count - 1);
-    const index = Math.min(
-      DATA_NOTES.length - 1,
-      Math.max(0, Math.round(k * (DATA_NOTES.length - 1)) + Math.floor(rand(-1, 2)))
-    );
-    tone({
-      type: 'square',
-      f0: midi(DATA_NOTES[index]),
-      t: t + i * step,
-      dur: 0.035,
-      peak,
-      attack: 0.004,
-      filter: { f0: 3800, q: 0.6 },
-      pan: from + ((to - from) * i) / (count - 1),
-      echoSend: 0.3,
-    });
-  }
+// Band-passed noise sweeping in pitch, and from one side to the other.
+function air({ dur, q = 0.9, attack = dur * 0.45, wet = 0.35, ...voice }) {
+  hiss({ ...voice, dur, q, attack, wet });
 }
 
 // ── The cues ──
-// Pitch pools, A minor pentatonic. Blue (design) sits high and glassy, red
-// (development) lower and heavier; unlabelled things sit between.
+// Pitch pools, A minor pentatonic. Blue (design) sits high, red (development)
+// lower and warmer; unlabelled things sit between.
 const POOLS = {
   blue: [81, 84, 86, 88, 91, 93, 96, 98],
-  red: [57, 60, 62, 64, 67, 69, 72, 74],
-  neutral: [74, 76, 79, 81, 84, 86, 88, 91],
+  red: [64, 67, 69, 72, 74, 76, 79, 81],
+  neutral: [76, 79, 81, 84, 86, 88, 91, 93],
 };
 
 const CUES = {
-  // A sensor ping. `idx` picks the note from the persona's pentatonic pool
-  // (playSound walks it up and down as the pointer sweeps across items, so
-  // moving the mouse feels like playing an instrument); the pan follows the
-  // pointer. Each ping has a ring-modulated robot overtone and a tiny servo
-  // whirr: blue is high and bright, red low and heavy.
+  // A small crystal tick. `idx` picks the note from the persona's pool
+  // (playSound walks it up and down as the pointer sweeps across items); the
+  // pan follows the pointer.
   hover({ tone: persona, pan = 0, idx = 0 }) {
     const pool = POOLS[persona] ?? POOLS.neutral;
-    const f = midi(pool[idx % pool.length]);
-    const red = persona === 'red';
-    const blue = persona === 'blue';
-
-    tone({ f0: f * 1.02, f1: f, dur: 0.15, peak: 0.2, attack: 0.003, pan, wet: 0.35, echoSend: 0.12 });
-    ring({ f: f * 2, ratio: 1.5, dur: 0.08, peak: 0.085, glide: 0.03, pan, wet: 0.25 });
-    servo({
-      f0: blue ? 1500 : red ? 600 : 1000,
-      f1: blue ? 3400 : red ? 1400 : 2200,
-      pitch: red ? 70 : 110,
-      dur: 0.07,
-      peak: 0.032,
-      pan: -pan * 0.5,
-    });
-    hiss({ type: 'highpass', f0: 8500, dur: 0.012, peak: 0.03, attack: 0.003, pan });
+    glass({ f: midi(pool[idx % pool.length]), dur: 0.17, peak: 0.11, pan, wet: 0.3 });
+    hiss({ type: 'highpass', f0: 9000, dur: 0.016, peak: 0.012, attack: 0.003, pan });
   },
 
-  // a confirm: a robotic two-tone acknowledgement over a tactile thump
+  // a confirm: a soft pulse under two rising glass notes
   click() {
-    tone({ f0: 150, f1: 55, dur: 0.1, peak: 0.12, attack: 0.004 });
-    ring({ f: midi(88), ratio: 1.5, dur: 0.06, peak: 0.04, glide: 0.04 });
-    ring({ f: midi(95), ratio: 1.5, t: 0.06, dur: 0.09, peak: 0.04, glide: 0.04, wet: 0.25, echoSend: 0.3 });
+    tone({ f0: 170, f1: 58, dur: 0.12, peak: 0.11, attack: 0.005 });
+    glass({ f: midi(93), dur: 0.14, peak: 0.06 });
+    glass({ f: midi(100), t: 0.045, dur: 0.22, peak: 0.042, echoSend: 0.25 });
   },
 
-  // a new page: a rising stereo sweep, a synthetic "ooh-ah", and a chord of
-  // sonar pings. The biggest cue, but it only plays when the page itself
-  // changes, so it's kept well below a shout.
+  // a new page: a warp of air from left to right over a low swell, opening
+  // into a wide chord
   page() {
-    hiss({ f0: 280, f1: 4200, q: 1.1, dur: 0.5, peak: 0.032, attack: 0.12, pan: -0.7, panEnd: 0.7, wet: 0.3 });
-    tone({ f0: 110, f1: 220, dur: 0.4, peak: 0.045, attack: 0.04 });
-    vowel({ pitch: 82, from: 'oo', to: 'ah', t: 0.05, dur: 0.36, peak: 0.03, wet: 0.35 });
-    [69, 76, 81].forEach((note, i) => ping({ f: midi(note), t: 0.2 + i * 0.09, dur: 0.65, peak: 0.028 }));
+    air({ f0: 220, f1: 5200, dur: 0.85, peak: 0.042, pan: -0.8, panEnd: 0.8 });
+    tone({ f0: 55, f1: 110, dur: 0.8, peak: 0.075, attack: 0.28 });
+    [69, 76, 83].forEach((note, i) =>
+      shimmer({ f: midi(note), t: 0.18 + i * 0.07, dur: 1, peak: 0.018, attack: 0.09 })
+    );
+    glass({ f: midi(93), t: 0.42, dur: 0.6, peak: 0.028, echoSend: 0.45 });
   },
 
-  // the hamburger menu: a data burst up / down, landing on a ping
+  // the hamburger menu: three glass notes stepping across, up or down
   menuOpen() {
-    flutter({ count: 8, dir: 1, peak: 0.02 });
-    ping({ f: midi(88), t: 0.2, dur: 0.5, peak: 0.045 });
+    air({ f0: 500, f1: 4000, dur: 0.3, peak: 0.022, pan: -0.5, panEnd: 0.5 });
+    [81, 88, 93].forEach((note, i) =>
+      glass({ f: midi(note), t: i * 0.05, dur: 0.3, peak: 0.046, pan: (i - 1) * 0.5, echoSend: 0.2 })
+    );
   },
   menuClose() {
-    flutter({ count: 7, dir: -1, peak: 0.016, from: 0.5, to: -0.5 });
-    tone({ f0: 120, f1: 60, t: 0.16, dur: 0.14, peak: 0.05, attack: 0.01 });
+    air({ f0: 3600, f1: 450, dur: 0.26, peak: 0.02, pan: 0.5, panEnd: -0.5 });
+    [93, 88, 81].forEach((note, i) =>
+      glass({ f: midi(note), t: i * 0.045, dur: 0.22, peak: 0.038, pan: (1 - i) * 0.5 })
+    );
   },
 
-  // a window powering up / down (lightbox)
+  // a hologram unfolding / folding away (lightbox)
   open() {
-    tone({ f0: 110, f1: 880, dur: 0.32, peak: 0.07, attack: 0.02, wet: 0.35 });
-    [57, 64, 69].forEach((note) =>
-      tone({
-        type: 'sawtooth',
-        f0: midi(note),
-        dur: 0.55,
-        attack: 0.1,
-        peak: 0.016,
-        filter: { f0: 400, f1: 2600, q: 1 },
-        wet: 0.5,
-      })
+    air({ f0: 300, f1: 4200, dur: 0.5, peak: 0.036, pan: -0.4, panEnd: 0.4 });
+    tone({ f0: 220, f1: 440, dur: 0.45, peak: 0.042, attack: 0.12, wet: 0.35 });
+    [69, 76, 83].forEach((note) =>
+      shimmer({ f: midi(note), t: 0.08, dur: 0.8, peak: 0.014, attack: 0.16 })
     );
-    hiss({ f0: 400, f1: 3600, dur: 0.3, peak: 0.04, attack: 0.08 });
+    glass({ f: midi(95), t: 0.26, dur: 0.5, peak: 0.032, echoSend: 0.35 });
   },
   close() {
-    tone({ f0: 880, f1: 110, dur: 0.28, peak: 0.06, attack: 0.01, wet: 0.3 });
-    hiss({ f0: 3600, f1: 300, dur: 0.26, peak: 0.034, attack: 0.02 });
+    air({ f0: 4200, f1: 300, dur: 0.4, peak: 0.03, attack: 0.06 });
+    tone({ f0: 660, f1: 165, dur: 0.34, peak: 0.045, attack: 0.012, wet: 0.4 });
+    tone({ f0: 110, f1: 50, t: 0.16, dur: 0.18, peak: 0.055, attack: 0.008 });
   },
 
   // going back
   back() {
-    tone({ f0: 100, f1: 50, dur: 0.1, peak: 0.1, attack: 0.001 });
-    tone({ type: 'square', f0: midi(88), dur: 0.05, peak: 0.03, filter: { f0: 3200 } });
-    tone({ type: 'square', f0: midi(81), t: 0.055, dur: 0.07, peak: 0.03, filter: { f0: 3200 }, wet: 0.2 });
+    tone({ f0: 120, f1: 55, dur: 0.11, peak: 0.09, attack: 0.004 });
+    glass({ f: midi(88), dur: 0.14, peak: 0.048 });
+    glass({ f: midi(81), t: 0.06, dur: 0.24, peak: 0.048 });
   },
 
   // a pressed/unpressed control (the filter chips)
   toggle() {
-    tone({ type: 'square', f0: midi(91), dur: 0.035, peak: 0.028, filter: { f0: 3600 } });
-    tone({ type: 'square', f0: midi(96), t: 0.04, dur: 0.05, peak: 0.024, filter: { f0: 3600 }, wet: 0.2 });
+    glass({ f: midi(93), dur: 0.07, peak: 0.046, wet: 0.2 });
+    glass({ f: midi(100), t: 0.055, dur: 0.12, peak: 0.038, wet: 0.25 });
   },
 
-  // hero read-outs: a sensor sweep, rising for blue and falling for red
+  // the hero pills: a thin beam of air, rising for blue and falling for red
   scan({ tone: persona }) {
     const blue = persona === 'blue';
-    hiss({
-      f0: blue ? 800 : 3600,
-      f1: blue ? 3600 : 800,
-      q: 1.4,
-      dur: 0.3,
-      peak: 0.04,
-      attack: 0.08,
-      wet: 0.3,
+    const side = blue ? -0.35 : 0.35;
+    air({
+      f0: blue ? 900 : 3800,
+      f1: blue ? 4800 : 700,
+      q: 5,
+      dur: 0.45,
+      peak: 0.055,
+      pan: side,
+      panEnd: -side,
     });
-    tone({ f0: midi(blue ? 93 : 69), dur: 0.24, peak: 0.028, attack: 0.04, wet: 0.5 });
+    shimmer({ f: midi(blue ? 88 : 64), dur: 0.5, peak: 0.02, attack: 0.1, spread: 0.4 });
   },
 
-  // sound switched on / off from the toggle
+  // sound switched on / off from the toggle: the system powering up and down
   on() {
-    tone({ f0: 80, f1: 40, dur: 0.32, peak: 0.1, attack: 0.002 });
-    [57, 64, 69, 76, 81].forEach((note, i) => {
-      tone({ type: 'triangle', f0: midi(note), t: 0.05 + i * 0.07, dur: 0.4, peak: 0.045, wet: 0.5, echoSend: 0.3 });
-      tone({
-        type: 'square',
-        f0: midi(note + 12),
-        t: 0.05 + i * 0.07,
-        dur: 0.08,
-        peak: 0.014,
-        filter: { f0: 3000 },
-      });
-    });
+    tone({ f0: 41, f1: 82, dur: 0.9, peak: 0.095, attack: 0.2 });
+    air({ f0: 200, f1: 6000, dur: 0.8, peak: 0.03, pan: -0.6, panEnd: 0.6 });
+    shimmer({ f: midi(57), t: 0.12, dur: 1.2, peak: 0.02, attack: 0.3 });
+    [69, 76, 81, 83, 88].forEach((note, i) =>
+      glass({
+        f: midi(note),
+        t: 0.12 + i * 0.075,
+        dur: 0.6,
+        peak: 0.036,
+        pan: (i - 2) * 0.3,
+        echoSend: 0.3,
+      })
+    );
   },
   off() {
-    [81, 76, 69, 64].forEach((note, i) =>
-      tone({ type: 'triangle', f0: midi(note), t: i * 0.06, dur: 0.24, peak: 0.04, wet: 0.35 })
+    air({ f0: 3000, f1: 200, dur: 0.5, peak: 0.022, attack: 0.08 });
+    [88, 83, 76, 69].forEach((note, i) =>
+      glass({ f: midi(note), t: i * 0.07, dur: 0.3, peak: 0.032, pan: (1.5 - i) * 0.3 })
     );
-    tone({ f0: 220, f1: 40, t: 0.12, dur: 0.38, peak: 0.05, attack: 0.01 });
+    tone({ f0: 220, f1: 36, t: 0.1, dur: 0.55, peak: 0.06, attack: 0.02 });
   },
 };
 
@@ -777,7 +621,17 @@ function renderCue(name, options, seconds, channels) {
   } finally {
     ({ ctx, master, ambient, wetBus, reverb, echo, noiseBuffer, bus, counting, levelScale } = saved);
   }
-  return offline.startRendering();
+  return offline.startRendering().then(fadeTail);
+}
+
+// The echo and the room can still be ringing where the buffer ends.
+function fadeTail(buffer) {
+  const length = Math.min(buffer.length, Math.floor(BAKE_RATE * 0.12));
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const data = buffer.getChannelData(c);
+    for (let i = 0; i < length; i++) data[data.length - 1 - i] *= i / length;
+  }
+  return buffer;
 }
 
 // What to pre-render, most-used first: [cue, options, seconds, channels].
@@ -785,22 +639,22 @@ function renderCue(name, options, seconds, channels) {
 // (hover gets its left/right position from a panner at play time).
 function bakeJobs(touch) {
   const jobs = [
-    ['click', {}, 0.8, 1],
-    ['page', {}, 1.5, 2],
-    ['menuOpen', {}, 1.1, 2],
-    ['menuClose', {}, 0.8, 2],
-    ['toggle', {}, 0.3, 1],
-    ['open', {}, 0.8, 1],
-    ['close', {}, 0.6, 1],
-    ['back', {}, 0.4, 1],
+    ['click', {}, 1.3, 2],
+    ['page', {}, 2.6, 2],
+    ['menuOpen', {}, 1.6, 2],
+    ['menuClose', {}, 1.2, 2],
+    ['toggle', {}, 0.8, 1],
+    ['open', {}, 2.2, 2],
+    ['close', {}, 1.5, 1],
+    ['back', {}, 1.0, 1],
   ];
-  jobs.push(['on', {}, 1.3, 1], ['off', {}, 1.0, 1]);
+  jobs.push(['on', {}, 2.6, 2], ['off', {}, 1.8, 2]);
   // a touch screen has no hover: don't spend memory on those
   if (!touch) {
     for (const tone of ['neutral', 'blue', 'red']) {
-      for (let idx = 0; idx < 8; idx++) jobs.push(['hover', { tone, idx }, 0.8, 1]);
+      for (let idx = 0; idx < 8; idx++) jobs.push(['hover', { tone, idx }, 1.0, 1]);
     }
-    jobs.push(['scan', { tone: 'blue' }, 0.7, 1], ['scan', { tone: 'red' }, 0.7, 1]);
+    jobs.push(['scan', { tone: 'blue' }, 1.4, 2], ['scan', { tone: 'red' }, 1.4, 2]);
   }
   return jobs;
 }

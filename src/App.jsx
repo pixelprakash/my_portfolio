@@ -8,8 +8,9 @@ import AllProjectsPage from './pages/AllProjectsPage';
 import BrandPage from './pages/BrandPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { getUiVersion } from './lib/uiVersion';
+import Opening from './v2/Opening';
 
-const SEEN_KEY = 'sp-intro-seen';
+const SEEN_KEY = 'sp-opening-seen';
 // Someone who has seen the opening doesn't need it again for a week.
 const SEEN_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -31,8 +32,6 @@ function shouldShowIntro() {
   try {
     const { pathname, hash, search } = window.location;
     if (pathname !== '/') return false;
-    // the opening is built on the v1 pill choice, which v2 retires
-    if (getUiVersion() === 'v2') return false;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     if (new URLSearchParams(search).has('intro')) return true;
     if (hash) return false;
@@ -80,7 +79,13 @@ export default function App() {
         </Routes>
       </div>
 
-      {introVisible && <Loader onDone={handleIntroDone} />}
+      {/* v2 opens through the hero itself; v1 keeps its pill gate */}
+      {introVisible &&
+        (getUiVersion() === 'v2' ? (
+          <Opening onDone={handleIntroDone} />
+        ) : (
+          <Loader onDone={handleIntroDone} />
+        ))}
     </>
   );
 }

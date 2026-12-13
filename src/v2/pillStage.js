@@ -2,6 +2,7 @@
 // loop, the clear patch, and the timing of the two pills.
 import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl';
 import { fragment, vertex } from './pillShader';
+import { AT_REST, isOpening, openingFrame, startOpening } from './openingClock';
 
 const INTRO_MS = 1700;
 // how long a pill's world takes to cover the stage, and to drain back
@@ -77,6 +78,13 @@ export function createPillStage({ host, frame, image, onReady, onLost }) {
       uClean: { value: 0 },
       uTime: { value: 0 },
       uIntro: { value: reduce ? 1 : 0 },
+      uZoom: { value: AT_REST.zoom },
+      uDolly: { value: AT_REST.dolly },
+      uMid: { value: 0 },
+      uIris: { value: AT_REST.iris },
+      uLensOn: { value: [AT_REST.left, AT_REST.right] },
+      uGlow: { value: AT_REST.glow },
+      uGlass: { value: AT_REST.glass },
     },
   });
   // a shader that fails to link leaves no attribute locations behind
@@ -103,7 +111,27 @@ export function createPillStage({ host, frame, image, onReady, onLost }) {
   let onScreen = true;
   let ready = false;
 
+  // Sets the camera for this moment. Returns the opening's frame while one is
+  // playing, so the tick can take the picture's resolve from it too.
+  function aim(now) {
+    const [width] = program.uniforms.uRes.value;
+    const frameWidth = program.uniforms.uFrame.value[2];
+    // the zoom at which the two lenses span most of the screen
+    const closeUp = Math.min(6, Math.max(2.2, (0.66 * width) / (0.245 * frameWidth)));
+    const opening = openingFrame(now, closeUp);
+    const shot = opening ?? AT_REST;
+    program.uniforms.uZoom.value = shot.zoom;
+    program.uniforms.uDolly.value = shot.dolly;
+    program.uniforms.uIris.value = shot.iris;
+    program.uniforms.uLensOn.value = [shot.left, shot.right];
+    program.uniforms.uGlow.value = shot.glow;
+    program.uniforms.uGlass.value = shot.glass;
+    if (opening) program.uniforms.uIntro.value = opening.intro;
+    return opening;
+  }
+
   function draw() {
+    aim(performance.now());
     program.uniforms.uTime.value = time;
     program.uniforms.uLens.value = [lens.x, lens.y, lens.on];
     program.uniforms.uClean.value = clean;
@@ -147,13 +175,20 @@ export function createPillStage({ host, frame, image, onReady, onLost }) {
 
   function tick(now) {
     frameId = requestAnimationFrame(tick);
-    if (now - last < frameGap) return;
+    // the opening's camera move wants every frame there is
+    if (now - last < (isOpening() ? 0 : frameGap)) return;
     const dt = Math.min(now - (last || now), 100);
     last = now;
     if (!started) started = now;
     time += dt / 1000;
-    const t = Math.min(1, (now - started) / INTRO_MS);
-    program.uniforms.uIntro.value = 1 - (1 - t) ** 3;
+    startOpening(now);
+    if (aim(now)) {
+      // once it ends, or is skipped, the picture is already resolved
+      started = now - INTRO_MS;
+    } else {
+      const t = Math.min(1, (now - started) / INTRO_MS);
+      program.uniforms.uIntro.value = 1 - (1 - t) ** 3;
+    }
     step(dt);
     draw();
   }
@@ -187,6 +222,9 @@ export function createPillStage({ host, frame, image, onReady, onLost }) {
     if (!box.width || !box.height) return;
     renderer.setSize(box.width, box.height);
     program.uniforms.uRes.value = [box.width, box.height];
+    // a phone's hero runs past the fold: centre on the part that can be seen
+    const top = box.top + window.scrollY;
+    program.uniforms.uMid.value = 0.44 * Math.min(box.height, window.innerHeight - top);
     program.uniforms.uFrame.value = [inner.left - box.left, inner.top - box.top, inner.width, inner.height];
     if (reduce || !frameId) draw();
   }

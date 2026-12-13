@@ -242,7 +242,7 @@ export default function HeroPills() {
         className={styles.headline}
         aria-label={`${siteConfig.name}, ${siteConfig.role}`}
       >
-        <span className={styles.headLeft}>
+        <span className={styles.headLeft} data-opening="left">
           <span className={styles.eyebrow}>{siteConfig.name}</span>
           <span className={styles.word} data-side="blue" data-peek {...peek('blue')}>
             Designer
@@ -254,7 +254,7 @@ export default function HeroPills() {
             </span>
           </span>
         </span>
-        <span className={styles.headRight}>
+        <span className={styles.headRight} data-opening="right">
           <span className={styles.eyebrow}>{siteConfig.location}</span>
           <span className={styles.word} data-side="red" data-peek {...peek('red')}>
             <em className={styles.amp}>&amp;</em> Developer
@@ -270,6 +270,7 @@ export default function HeroPills() {
         <img
           ref={imageRef}
           className={styles.photo}
+          data-opening="photo"
           src={portrait}
           srcSet={`${portraitSmall} 700w, ${portrait} 1100w`}
           sizes="(min-width: 900px) 668px, 100vw"
@@ -310,6 +311,7 @@ export default function HeroPills() {
             aria-pressed={taken === id}
             aria-label={`${pill.colour} pill: the ${pill.side} side`}
             data-side={id}
+            data-opening="fade"
             data-sound="open"
             data-sound-hover="scan"
             data-sound-tone={id}
@@ -327,7 +329,7 @@ export default function HeroPills() {
         ))}
       </div>
 
-      <div className={styles.choice}>
+      <div className={styles.choice} data-opening="up">
         {/* the link only shows while the world on screen is the one it leads to */}
         {taken && active === taken ? (
           <Link className={`${styles.cta} ${TONE[taken]}`} to={PILLS[taken].href}>
@@ -341,7 +343,7 @@ export default function HeroPills() {
         {taken ? `${PILLS[taken].colour} pill taken: the ${PILLS[taken].side} side.` : ''}
       </p>
 
-      <div className={styles.stats}>
+      <div className={styles.stats} data-opening="up">
         <Stat
           id="blue"
           years={design.years}
@@ -363,6 +365,7 @@ export default function HeroPills() {
         <button
           type="button"
           className={styles.cleanToggle}
+          data-opening="up"
           aria-pressed={clean}
           onClick={() => setClean((on) => !on)}
         >

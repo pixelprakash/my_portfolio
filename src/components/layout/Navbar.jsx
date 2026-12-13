@@ -54,7 +54,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={styles.navbar} data-skin="nav">
+      <header className={styles.navbar} data-skin="nav" data-opening="nav">
         <div className={`section-container ${styles.inner}`}>
           <Link to="/" className={styles.logo} data-skin="logo" onClick={() => setIsOpen(false)}>
             {siteConfig.shortName}

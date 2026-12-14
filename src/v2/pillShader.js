@@ -50,11 +50,11 @@ export const fragment = /* glsl */ `
   varying vec2 vUv;
 
   const float CROP = ${n(CROP)};
-  const vec2 EYES = ${at(556.6, 305.5)};
-  const vec2 LENS_L = ${at(479.6, 307.1)};
-  const vec2 LENS_R = ${at(630.3, 303.1)};
-  const vec2 LENS_SIZE = vec2(0.052, ${n((0.034 * 0.7) / CROP)});
-  const vec2 FACE = ${at(556.6, 328)};
+  const vec2 EYES = ${at(549, 317)};
+  const vec2 LENS_L = ${at(478, 317)};
+  const vec2 LENS_R = ${at(620, 317)};
+  const vec2 LENS_SIZE = vec2(0.049, ${n(36 / (PHOTO.height * CROP))});
+  const vec2 FACE = ${at(550, 337)};
   const vec2 PILL_B = ${at(PILLS.blue.x, PILLS.blue.y)};
   const vec2 PILL_R = ${at(PILLS.red.x, PILLS.red.y)};
 
@@ -120,7 +120,7 @@ export const fragment = /* glsl */ `
   }
 
   float pillArea(vec2 f, vec2 centre) {
-    vec2 q = (f - centre - vec2(0.0, 0.0016)) / vec2(0.037, ${n(23 / (PHOTO.height * CROP))});
+    vec2 q = (f - centre - vec2(0.0, 0.0024)) / vec2(0.037, ${n(27 / (PHOTO.height * CROP))});
     return 1.0 - smoothstep(0.72, 1.06, length(q));
   }
 
@@ -132,8 +132,8 @@ export const fragment = /* glsl */ `
     float rm = pillArea(f, PILL_R) * smoothstep(0.0, 0.12, uLift.y);
     float hole = max(bm, rm);
     if (hole > 0.001) {
-      float mid = (bm > rm ? PILL_B.y : PILL_R.y) + 0.0016;
-      float half_ = ${n(26 / (PHOTO.height * CROP))};
+      float mid = (bm > rm ? PILL_B.y : PILL_R.y) + 0.0024;
+      float half_ = ${n(29 / (PHOTO.height * CROP))};
       float k = clamp((f.y - mid + half_) / (2.0 * half_), 0.0, 1.0);
       vec4 above = raw(vec2(f.x, mid - half_));
       vec4 below = raw(vec2(f.x, mid + half_));
@@ -216,7 +216,7 @@ export const fragment = /* glsl */ `
     // rim light: bright edges of the photo take colour, cobalt left, coral right
     float lum = luma(glass);
     vec3 key = mix(CYAN * vec3(0.6, 0.75, 1.0), CORAL, smoothstep(0.4, 0.62, f.x));
-    float edge = smoothstep(0.07, 0.36, abs(f.x - 0.506));
+    float edge = smoothstep(0.07, 0.36, abs(f.x - EYES.x));
     vec3 treated = mix(vec3(lum) * vec3(0.97, 0.99, 1.04), key * lum * 1.75, edge * 0.82 * (1.0 - calm * 0.55));
     treated += key * edge * smoothstep(0.35, 0.95, lum) * 0.22 * (1.0 - calm);
     treated *= 0.94 + 0.12 * (1.0 - abs(local) * 2.0) * (1.0 - calm);
@@ -227,7 +227,7 @@ export const fragment = /* glsl */ `
     treated = mix(treated, shot(f).rgb, rest);
 
     // the light is reflected in the sunglasses
-    float tilt = (f.y - EYES.y) / ${n((0.03 * 0.7) / CROP)} + (f.x - 0.506) * 2.2 + sin(uTime * 0.5) * 0.12;
+    float tilt = (f.y - EYES.y) / ${n((0.03 * 0.7) / CROP)} + (f.x - EYES.x) * 2.2 + sin(uTime * 0.5) * 0.12;
     vec3 glint = spectrum(clamp(tilt, -1.0, 1.0)) * exp(-tilt * tilt * 1.4);
     treated += glint * glasses(f) * 0.85 * smoothstep(0.45, 1.0, uIntro);
 
@@ -406,8 +406,8 @@ export const fragment = /* glsl */ `
     float bob = sin(uTime * 2.1 + phase * 9.0) * 6.0 * scale * lift;
     vec2 centre = home + vec2(0.0, -rise + bob);
     float grow = 1.0 + 2.1 * lift;
-    float halfLen = 29.0 * scale * grow;
-    float rad = 12.5 * scale * grow;
+    float halfLen = 26.0 * scale * grow;
+    float rad = 11.0 * scale * grow;
     float spin = angle + sin(uTime * 1.35 + phase * 4.0) * 0.42 * lift - 0.32 * lift;
 
     // coloured light spilt on the palm, and the pill's shadow
@@ -536,8 +536,8 @@ export const fragment = /* glsl */ `
     float ring = (1.0 - smoothstep(0.0, 1.6, abs(dist - radius))) * uLens.z * (1.0 - uClean);
     col += mix(ICE, spectrum(sin(atan(p0.y - uLens.y, p0.x - uLens.x) + uTime * 0.6)), 0.65) * ring * 0.8;
 
-    col = drawPill(col, p0, PILL_B, uLift.x, 0.147, vec3(0.0, 0.3, 0.86), vec3(0.0, 0.5, 0.94), vec3(0.1, 0.6, 1.0), 0.0);
-    col = drawPill(col, p0, PILL_R, uLift.y, 0.062, vec3(0.96, 0.1, 0.11), vec3(0.7, 0.0, 0.05), vec3(1.0, 0.2, 0.13), 0.5);
+    col = drawPill(col, p0, PILL_B, uLift.x, -0.23, vec3(0.0, 0.3, 0.86), vec3(0.0, 0.5, 0.94), vec3(0.1, 0.6, 1.0), 0.0);
+    col = drawPill(col, p0, PILL_R, uLift.y, 0.183, vec3(0.96, 0.1, 0.11), vec3(0.7, 0.0, 0.05), vec3(1.0, 0.2, 0.13), 0.5);
 
     if (uIris < 1.0 || uGlow > 0.001) {
       col = throughLenses(col, p0, length(screen - anchor) / length(uRes));

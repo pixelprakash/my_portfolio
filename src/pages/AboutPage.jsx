@@ -3,8 +3,8 @@ import { about } from '../data/about';
 import { siteConfig } from '../data/siteConfig';
 import { disciplines, projects, projectTypes } from '../data/projects';
 import { useDocumentHead } from '../hooks/useDocumentHead';
-import portrait from '../assets/portrait-cutout.webp';
-import portraitSmall from '../assets/portrait-cutout-700.webp';
+import portrait from '../assets/about-portrait.jpg';
+import portraitSmall from '../assets/about-portrait-600.jpg';
 import styles from './AboutPage.module.css';
 
 const countIn = (discipline) =>
@@ -56,11 +56,11 @@ export default function AboutPage() {
           <figure className={styles.portrait}>
             <img
               src={portrait}
-              srcSet={`${portraitSmall} 700w, ${portrait} 1100w`}
+              srcSet={`${portraitSmall} 600w, ${portrait} 940w`}
               sizes="(min-width: 900px) 460px, 92vw"
-              alt="Surya Prakash Musunuri in sunglasses and a leather jacket"
-              width="1100"
-              height="1422"
+              alt="Surya Prakash Musunuri at a UXINDIA event, in glasses and a blue blazer"
+              width="940"
+              height="1175"
             />
           </figure>
         </header>

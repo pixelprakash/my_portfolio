@@ -9,23 +9,23 @@ export const PILLS = {
   blue: {
     colour: 'Blue',
     side: 'Designer',
-    x: 246,
-    y: 1149,
+    x: 281,
+    y: 1156,
     cta: 'See the design work',
     href: '/work?show=design',
   },
   red: {
     colour: 'Red',
     side: 'Developer',
-    x: 858,
-    y: 1139.5,
+    x: 816,
+    y: 1155.5,
     cta: 'See the development work',
     href: '/work?show=development',
   },
 };
 
 // The box drawn round the head in the design view (photo pixels).
-export const HEAD_BOX = { x: 366, y: 12, width: 380, height: 505 };
+export const HEAD_BOX = { x: 364, y: 14, width: 376, height: 528 };
 
 // photo pixels -> percentages of the cropped frame
 export const across = (px) => `${(px / PHOTO.width) * 100}%`;

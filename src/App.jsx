@@ -12,47 +12,30 @@ import NotFoundPage from './pages/NotFoundPage';
 import { getUiVersion } from './lib/uiVersion';
 import Opening from './v2/Opening';
 
-const SEEN_KEY = 'sp-opening-seen';
-// Someone who has seen the opening doesn't need it again for a week.
-const SEEN_FOR_MS = 7 * 24 * 60 * 60 * 1000;
-
-function introSeenRecently() {
-  try {
-    if (sessionStorage.getItem(SEEN_KEY)) return true;
-    const at = Number(localStorage.getItem(SEEN_KEY));
-    return Boolean(at) && Date.now() - at < SEEN_FOR_MS;
-  } catch {
-    return false;
-  }
-}
-
-// The opening sequence plays once a week per visitor, and only when someone
-// lands on the plain home page: a shared link to a project or a #section
-// should get its content immediately. It's skipped entirely for visitors who
-// ask for reduced motion. Add ?intro to the URL to replay it on demand.
+// The opening plays every time the plain home page is loaded or refreshed.
+// Moving between pages doesn't replay it: that never reloads the app. A shared
+// link to a project or a #section gets its content immediately, and visitors
+// who ask for reduced motion don't get it at all.
 function shouldShowIntro() {
   try {
-    const { pathname, hash, search } = window.location;
-    if (pathname !== '/') return false;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-    if (new URLSearchParams(search).has('intro')) return true;
-    if (hash) return false;
-    return !introSeenRecently();
+    const { pathname, hash } = window.location;
+    if (pathname !== '/' || hash) return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch {
     return false;
   }
 }
 
+// Decided once, as the page loads. A refresh would otherwise put the reader
+// back where they had scrolled to, with the opening playing out of sight.
+const PLAY_OPENING = shouldShowIntro();
+if (PLAY_OPENING) window.history.scrollRestoration = 'manual';
+
 export default function App() {
-  const [introVisible, setIntroVisible] = useState(shouldShowIntro);
+  const [introVisible, setIntroVisible] = useState(PLAY_OPENING);
 
   const handleIntroDone = useCallback(() => {
-    try {
-      sessionStorage.setItem(SEEN_KEY, '1');
-      localStorage.setItem(SEEN_KEY, String(Date.now()));
-    } catch {
-      // storage unavailable (private mode etc.): it just replays next visit
-    }
+    window.history.scrollRestoration = 'auto';
     setIntroVisible(false);
     // The page was inert behind the loader, so route-change focus didn't
     // land; put it at the top of the content now.

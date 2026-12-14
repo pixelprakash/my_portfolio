@@ -1,7 +1,7 @@
 // The v2 hero's picture, drawn in one WebGL pass. There are three versions of
 // the same scene:
 //   cinema  the resting state: spectrum light streaming from the sunglasses,
-//           the portrait behind ribbed glass;
+//           with a sheet of reeded glass either side of the head;
 //   design  the blue pill: a cobalt design canvas, the portrait as a halftone
 //           print with its outline drawn as a vector path;
 //   code    the red pill: the portrait rebuilt out of falling code, with red
@@ -168,6 +168,51 @@ export const fragment = /* glsl */ `
     return clamp(length(vec2(gx, gy)) * 1.4, 0.0, 1.0) * foot(f);
   }
 
+  /* ───────────── the reeded glass ───────────── */
+
+  // Two sheets stand either side of the head, one in each pill's colour; the
+  // face and chest stay in the clear. Distances are in frame widths from the
+  // middle of the face.
+  const float PANE_IN = 0.19;
+  const float PANE_OUT = 0.6;
+
+  float reedWidth() { return clamp(uFrame.z / 24.0, 14.0, 26.0); }
+
+  // x: position across this reed (-0.5..0.5), y: how much glass is here,
+  // z: the sheet's polished edge, w: -1 the left sheet, 1 the right
+  vec4 pane(vec2 p) {
+    float dx = p.x - (uFrame.x + EYES.x * uFrame.z);
+    float wide = reedWidth();
+    // a whole number of reeds, counted from the inner edge
+    float span = floor((PANE_OUT - PANE_IN) * uFrame.z / wide) * wide;
+    float into = abs(dx) - PANE_IN * uFrame.z;
+    float y = (p.y - uFrame.y) / uFrame.w;
+    // soft above the head, and gone before the hands, which reach out past it
+    float tall = smoothstep(-0.08, 0.1, y) * (1.0 - smoothstep(0.66, 0.82, y));
+    float on = smoothstep(-0.7, 0.7, into) * (1.0 - smoothstep(span - 0.7, span + 0.7, into)) * tall;
+    float edge = (exp(-pow((into - 1.0) / 0.9, 2.0)) + 0.6 * exp(-pow((into - span + 1.0) / 0.9, 2.0))) * tall;
+    return vec4(fract(into / wide) - 0.5, on, edge, sign(dx));
+  }
+
+  // what the surface itself does to the light: grooves, a sliding highlight,
+  // a breath of the pill's colour and the polished edges
+  vec3 glaze(vec3 col, vec2 p, vec4 glass, float strength) {
+    vec3 tint = glass.w < 0.0 ? CYAN * vec3(0.55, 0.8, 1.0) : CORAL;
+    float across = glass.x * 2.0; // -1..1 over the curve of one reed
+    // the lamp drifts on its own, and comes to the pointer when there is one
+    float lamp = mix(uRes.x * (0.5 + 0.34 * sin(uTime * 0.27)), uLens.x, uLens.z);
+    float lean = clamp((lamp - p.x) / (uFrame.z * 0.8), -0.7, 0.7);
+    float shine = exp(-pow((across - lean) * 4.2, 2.0));
+    float groove = smoothstep(0.55, 1.0, abs(across));
+
+    float on = glass.y * strength;
+    col *= 1.0 - 0.3 * groove * on;
+    col += mix(tint, ICE, 0.3) * shine * (0.035 + 0.16 * luma(col)) * on;
+    col += tint * (0.022 + 0.012 * (1.0 - across * across)) * on;
+    col += mix(tint, ICE, 0.45) * glass.z * 0.42 * strength;
+    return col;
+  }
+
   /* ───────────── cinema: the resting state ───────────── */
 
   vec3 cinemaBack(vec2 p) {
@@ -194,22 +239,14 @@ export const fragment = /* glsl */ `
     return col;
   }
 
-  vec4 cinemaFigure(vec2 p, vec2 f) {
-    float settle = 1.0 - uIntro;
+  // bend: how far the glass moves what is seen, as a fraction of the frame
+  vec4 cinemaFigure(vec2 f, float bend) {
     float calm = palms(f);
 
-    // ribbed glass: each rib is a thin cylinder lens
-    float rib = clamp(uFrame.z / 64.0, 6.0, 15.0);
-    float local = fract(p.x / rib + 0.02 * sin(uTime * 0.4)) - 0.5;
-    // gentle over the face so it still reads; stronger further out
-    float away = smoothstep(0.1, 0.46, length((f - FACE) * vec2(1.0, 1.15)));
-    float strength = (mix(mix(0.34, 1.35, away), 0.1, calm) + settle * settle * 7.0) * uGlass;
-    float shift = local * rib * strength / uFrame.z;
-    float fringe = 0.0012 * (1.0 - calm);
-
-    vec4 g = shot(f + vec2(shift, 0.0));
-    vec4 r = shot(f + vec2(shift * 1.28 + fringe, 0.0));
-    vec4 b = shot(f + vec2(shift * 0.72 - fringe, 0.0));
+    // the reeds split the colours very slightly
+    vec4 g = shot(f + vec2(bend, 0.0));
+    vec4 r = shot(f + vec2(bend * 1.09, 0.0));
+    vec4 b = shot(f + vec2(bend * 0.91, 0.0));
     float alpha = max(g.a, max(r.a, b.a));
     vec3 glass = vec3(r.r * r.a, g.g * g.a, b.b * b.a) / max(alpha, 0.001);
 
@@ -219,8 +256,6 @@ export const fragment = /* glsl */ `
     float edge = smoothstep(0.07, 0.36, abs(f.x - EYES.x));
     vec3 treated = mix(vec3(lum) * vec3(0.97, 0.99, 1.04), key * lum * 1.75, edge * 0.82 * (1.0 - calm * 0.55));
     treated += key * edge * smoothstep(0.35, 0.95, lum) * 0.22 * (1.0 - calm);
-    treated *= 0.94 + 0.12 * (1.0 - abs(local) * 2.0) * (1.0 - calm);
-    treated += pow(abs(local) * 2.0, 9.0) * 0.07 * (0.35 + lum) * (1.0 - calm) * uGlass;
 
     // the pills keep their own colour while they rest in the palms
     float rest = max(pillArea(f, PILL_B) * (1.0 - uLift.x), pillArea(f, PILL_R) * (1.0 - uLift.y));
@@ -501,11 +536,24 @@ export const fragment = /* glsl */ `
     else wR *= 1.0 - wB;
     float wC = max(1.0 - wB - wR, 0.0);
 
+    // the clear patch round the pointer
+    float radius = clamp(uFrame.z * 0.18, 64.0, 150.0);
+    float dist = length(p0 - uLens.xy);
+    float patch_ = (1.0 - smoothstep(radius - 2.0, radius, dist)) * uLens.z;
+    float clean = max(patch_, uClean);
+
     vec3 backCol = vec3(0.0);
     vec4 figure = vec4(0.0);
+    vec4 glass = vec4(0.0);
+    float glazed = uGlass * (1.0 - clean); // how much of the glass is in the way
     if (wC > 0.001) {
-      backCol += cinemaBack(p) * wC;
-      figure += cinemaFigure(p, f) * wC;
+      glass = pane(p);
+      // each reed squeezes what is behind it; it bends hardest while resolving
+      float settle = 1.0 - uIntro;
+      float bend = glass.x * reedWidth() * (1.15 + settle * settle * 2.2) * glass.y * glazed;
+      backCol += cinemaBack(p + vec2(bend, 0.0)) * wC;
+      // the person stands close behind the glass, so moves far less than the light
+      figure += cinemaFigure(f, bend * 0.4 / uFrame.z) * wC;
     }
     if (wB > 0.001) {
       backCol += designBack(p) * wB;
@@ -516,11 +564,7 @@ export const fragment = /* glsl */ `
       figure += codeFigure(p, f) * wR;
     }
 
-    // the clear patch: the original photo, untouched
-    float radius = clamp(uFrame.z * 0.18, 64.0, 150.0);
-    float dist = length(p0 - uLens.xy);
-    float patch_ = (1.0 - smoothstep(radius - 2.0, radius, dist)) * uLens.z;
-    float clean = max(patch_, uClean);
+    // in the clear patch: the original photo, untouched
     if (clean > 0.001) {
       vec4 original = shot(f);
       float cover = original.a * foot(f);
@@ -528,6 +572,7 @@ export const fragment = /* glsl */ `
     }
 
     vec3 col = backCol * (1.0 - figure.a) + figure.rgb;
+    if (wC > 0.001) col = mix(col, glaze(col, p, glass, glazed), wC);
 
     col += mix(CYAN, ICE, 0.35) * blue.y * 0.9;
     col += mix(CORAL, AMBER, 0.2) * red.y * 0.9;

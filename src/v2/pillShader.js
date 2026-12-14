@@ -50,11 +50,11 @@ export const fragment = /* glsl */ `
   varying vec2 vUv;
 
   const float CROP = ${n(CROP)};
-  const vec2 EYES = ${at(549, 317)};
-  const vec2 LENS_L = ${at(478, 317)};
-  const vec2 LENS_R = ${at(620, 317)};
-  const vec2 LENS_SIZE = vec2(0.049, ${n(36 / (PHOTO.height * CROP))});
-  const vec2 FACE = ${at(550, 337)};
+  const vec2 EYES = ${at(549, 270)};
+  const vec2 LENS_L = ${at(487, 271)};
+  const vec2 LENS_R = ${at(610, 271)};
+  const vec2 LENS_SIZE = vec2(0.043, ${n(31 / (PHOTO.height * CROP))});
+  const vec2 FACE = ${at(550, 288)};
   const vec2 PILL_B = ${at(PILLS.blue.x, PILLS.blue.y)};
   const vec2 PILL_R = ${at(PILLS.red.x, PILLS.red.y)};
 
@@ -120,7 +120,7 @@ export const fragment = /* glsl */ `
   }
 
   float pillArea(vec2 f, vec2 centre) {
-    vec2 q = (f - centre - vec2(0.0, 0.0024)) / vec2(0.037, ${n(27 / (PHOTO.height * CROP))});
+    vec2 q = (f - centre - vec2(0.0, 0.0024)) / vec2(0.033, ${n(23 / (PHOTO.height * CROP))});
     return 1.0 - smoothstep(0.72, 1.06, length(q));
   }
 
@@ -133,7 +133,7 @@ export const fragment = /* glsl */ `
     float hole = max(bm, rm);
     if (hole > 0.001) {
       float mid = (bm > rm ? PILL_B.y : PILL_R.y) + 0.0024;
-      float half_ = ${n(29 / (PHOTO.height * CROP))};
+      float half_ = ${n(26 / (PHOTO.height * CROP))};
       float k = clamp((f.y - mid + half_) / (2.0 * half_), 0.0, 1.0);
       vec4 above = raw(vec2(f.x, mid - half_));
       vec4 below = raw(vec2(f.x, mid + half_));
@@ -441,8 +441,8 @@ export const fragment = /* glsl */ `
     float bob = sin(uTime * 2.1 + phase * 9.0) * 6.0 * scale * lift;
     vec2 centre = home + vec2(0.0, -rise + bob);
     float grow = 1.0 + 2.1 * lift;
-    float halfLen = 26.0 * scale * grow;
-    float rad = 11.0 * scale * grow;
+    float halfLen = 25.0 * scale * grow;
+    float rad = 9.5 * scale * grow;
     float spin = angle + sin(uTime * 1.35 + phase * 4.0) * 0.42 * lift - 0.32 * lift;
 
     // coloured light spilt on the palm, and the pill's shadow
@@ -581,8 +581,8 @@ export const fragment = /* glsl */ `
     float ring = (1.0 - smoothstep(0.0, 1.6, abs(dist - radius))) * uLens.z * (1.0 - uClean);
     col += mix(ICE, spectrum(sin(atan(p0.y - uLens.y, p0.x - uLens.x) + uTime * 0.6)), 0.65) * ring * 0.8;
 
-    col = drawPill(col, p0, PILL_B, uLift.x, -0.23, vec3(0.0, 0.3, 0.86), vec3(0.0, 0.5, 0.94), vec3(0.1, 0.6, 1.0), 0.0);
-    col = drawPill(col, p0, PILL_R, uLift.y, 0.183, vec3(0.96, 0.1, 0.11), vec3(0.7, 0.0, 0.05), vec3(1.0, 0.2, 0.13), 0.5);
+    col = drawPill(col, p0, PILL_B, uLift.x, 0.046, vec3(0.0, 0.3, 0.86), vec3(0.0, 0.5, 0.94), vec3(0.1, 0.6, 1.0), 0.0);
+    col = drawPill(col, p0, PILL_R, uLift.y, -0.103, vec3(0.96, 0.1, 0.11), vec3(0.7, 0.0, 0.05), vec3(1.0, 0.2, 0.13), 0.5);
 
     if (uIris < 1.0 || uGlow > 0.001) {
       col = throughLenses(col, p0, length(screen - anchor) / length(uRes));

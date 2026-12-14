@@ -117,7 +117,7 @@ export function createPillStage({ host, frame, image, onReady, onLost }) {
     const [width] = program.uniforms.uRes.value;
     const frameWidth = program.uniforms.uFrame.value[2];
     // the zoom at which the two lenses span most of the screen
-    const closeUp = Math.min(6, Math.max(2.2, (0.66 * width) / (0.23 * frameWidth)));
+    const closeUp = Math.min(6, Math.max(2.2, (0.66 * width) / (0.2 * frameWidth)));
     const opening = openingFrame(now, closeUp);
     const shot = opening ?? AT_REST;
     program.uniforms.uZoom.value = shot.zoom;

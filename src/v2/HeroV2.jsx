@@ -131,7 +131,7 @@ export default function HeroV2() {
           src={portrait}
           srcSet={`${portraitSmall} 700w, ${portrait} 1100w`}
           sizes="(min-width: 900px) 800px, 100vw"
-          alt="Portrait of Surya Prakash Musunuri in sunglasses and a leather jacket"
+          alt="Portrait of Surya Prakash Musunuri in sunglasses and a long leather coat"
           width="1100"
           height="1422"
           loading="eager"

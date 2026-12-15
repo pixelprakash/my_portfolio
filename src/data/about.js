@@ -7,7 +7,11 @@
 export const about = {
   resumeHref: '',
 
-  lede: "I'm Surya, a designer and developer in Hyderabad. I design websites, apps and brands.",
+  lede: "I'm Surya, a designer and developer in Hyderabad. I make websites, apps and brands.",
+
+  // The longer note on the About page: only what the projects on this site show.
+  story:
+    'Most of the work here is websites, designed and built from the first sketch to launch. Around them are brand identities, app concepts, YouTube thumbnails, a documentary I edited, and the photographs I take as @praklens.',
 
   // The tools used across the projects on this site; edit freely.
   tools: {

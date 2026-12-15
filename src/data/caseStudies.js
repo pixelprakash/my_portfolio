@@ -11,13 +11,14 @@ export const caseStudies = [
   sahaaya,
   mobileStudiesCongress,
   // Compiled from the project's git history (31 commits, Feb – Oct 2026) at
-  // ~/djn2/djn and the live site at djn.vercel.app — first draft, edit freely.
+  // ~/djn2/djn and the live site at djn.vercel.app. Written in the first person
+  // from those facts only: check it, and edit freely.
   {
     slug: 'deepak-john-mathew-website',
     tag: 'Design + Dev',
-    title: 'Prof. Deepak John Mathew Portfolio Site',
+    title: 'Prof. Deepak John Mathew’s website',
     summary:
-      'A personal website for Deepak John Mathew, Professor of Design at IIT Hyderabad — designed and built solo, with a CMS-powered blog and news feed his team can update without touching code.',
+      'I designed and built a personal website for Deepak John Mathew, Professor of Design at IIT Hyderabad. News and blog posts are published from a CMS, with no developer needed.',
     role: 'Solo Designer & Developer',
     timeline: '8 months (Feb – Oct 2026)',
     timelineShort: '8 months',
@@ -33,7 +34,11 @@ export const caseStudies = [
         body: [
           {
             type: 'paragraph',
-            text: 'Deepak John Mathew is a Professor of Design at IIT Hyderabad whose work spans research, publications, exhibitions, and a design lab (the DIC Lab). That body of work lived in scattered places — department pages, PDFs, and social posts. He needed one personal site that presents it clearly to students, collaborators, and colleagues, and that he could keep current himself.',
+            text: 'Deepak John Mathew is a Professor of Design at IIT Hyderabad. His work covers research, publications, exhibitions and a design lab, the DIC Lab. All of it lived in scattered places: department pages, PDFs and social posts.',
+          },
+          {
+            type: 'paragraph',
+            text: 'He wanted **one site** that shows it clearly to students, collaborators and colleagues, and that he could **keep current himself.**',
           },
         ],
       },
@@ -44,7 +49,11 @@ export const caseStudies = [
         body: [
           {
             type: 'paragraph',
-            text: 'The content is varied — an About page, selected works, a résumé, lab projects with video, blog posts, and news — and new publications and updates arrive regularly. A hand-edited static site would have gone stale, so the site needed both a strong visual identity and a way to publish new content without a developer.',
+            text: 'There is an About page, selected works, a résumé, lab projects with video, blog posts and news. New publications and updates keep arriving.',
+          },
+          {
+            type: 'paragraph',
+            text: 'A site edited by hand would have gone stale. So it needed a **strong look**, and a way to **publish without a developer.**',
           },
         ],
       },
@@ -55,16 +64,16 @@ export const caseStudies = [
         body: [
           {
             type: 'paragraph',
-            text: 'I designed and built the full site solo on React 19 and Vite, with React Router for seven pages: Home, About, Work, Résumé, Lab, Blog, and Contact. A written design system with shared tokens keeps type, colour, and spacing consistent across all of them, rather than each page setting its own sizes.',
+            text: 'I designed and built the whole site on my own, with React 19 and Vite. There are seven pages: Home, About, Work, Résumé, Lab, Blog and Contact. A written design system, with shared tokens for type, colour and spacing, keeps them looking like one site instead of seven.',
           },
           {
             type: 'list',
             items: [
-              'A single typeface and shared page-title style, so every page reads as part of one system',
-              'An opening animation, animated page titles, and a custom cursor, built with GSAP and Framer Motion',
-              'Stacked, scroll-driven sections on the home page and a works timeline',
+              'One typeface and one page-title style, so every page belongs to the same site',
+              'An opening animation, animated page titles and a custom cursor, built with GSAP and Framer Motion',
+              'Stacked sections that scroll into place on the home page, and a timeline of works',
               'A Lab page with an image slider and project videos for the DIC Lab',
-              'Illustration stickers on page headers and a floating menu for navigation',
+              'Illustrated stickers on the page headers, and a floating menu',
             ],
           },
         ],
@@ -76,26 +85,26 @@ export const caseStudies = [
         body: [
           {
             type: 'paragraph',
-            text: 'In the final stretch I connected the Blog and news sections to Sanity, a headless CMS, and rendered article bodies with Portable Text. New posts and news items can be written and published from the CMS and appear on the site, with dedicated article pages, instead of being hard-coded into the repo.',
+            text: 'Near the end I connected the blog and news sections to Sanity, a headless CMS, and rendered the articles with Portable Text. Now a post or a news item is written in the CMS and appears on the site with its own page. Nothing is hard-coded into the repo.',
           },
         ],
       },
       {
         id: 'performance',
         label: 'Performance & mobile',
-        heading: 'Making it fast and usable on phones',
+        heading: 'Fast, and usable on a phone',
         body: [
           {
             type: 'paragraph',
-            text: 'Much of the audience opens the site on a phone, so after the first build I did a dedicated mobile pass, fixed the mobile navigation, and then worked on load speed. The site is deployed on Vercel with a region setting chosen for faster loads in India.',
+            text: 'Much of the audience opens the site on a phone. So after the first build I did a dedicated mobile pass and fixed the mobile navigation. Then I worked on load speed. The site runs on Vercel, with a region chosen for faster loads in India.',
           },
           {
             type: 'list',
             items: [
-              'Route-level code splitting and lazy loading',
+              'Code splitting and lazy loading for each route',
               'Compressed images',
-              'Route preloading for smoother page transitions',
-              'An accessibility stylesheet and a design-system document to keep fixes consistent',
+              'Routes preloaded, for smoother page changes',
+              'An accessibility stylesheet and a design-system document, so fixes stay consistent',
             ],
           },
         ],
@@ -107,7 +116,7 @@ export const caseStudies = [
         body: [
           {
             type: 'paragraph',
-            text: 'Live at djn.vercel.app, built and iterated over 31 commits from February to October 2026. Publications, news, and blog posts can now be added through the CMS, while the design stays consistent across pages.',
+            text: 'It is live at djn.vercel.app. I built it over 31 commits, from February to October 2026. Publications, news and blog posts can now be added through the CMS, and the design holds together across every page.',
           },
         ],
       },
@@ -118,7 +127,11 @@ export const caseStudies = [
         body: [
           {
             type: 'paragraph',
-            text: 'The design system document came after most pages were already built, so I spent a round of commits aligning title sizes and spacing that shared tokens would have handled from the start. Next time, tokens and the CMS content model get defined before the first page.',
+            text: 'I wrote the design-system document after most pages were already built. So I spent a round of commits aligning title sizes and spacing that shared tokens would have handled from the start.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Next time, I’ll define the **tokens** and the **CMS content model** before the first page.',
           },
         ],
       },

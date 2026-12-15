@@ -4,18 +4,18 @@ export const siteConfig = {
   name: 'Surya Prakash Musunuri',
   shortName: 'Surya Prakash',
   role: 'Designer & Developer',
-  tagline: 'Working at DIC, Design Department — IIT Hyderabad',
+  tagline: 'UX Engineer at DIC, IIT Hyderabad',
   // Shown as the two stat cards on either side of the hero portrait.
   experience: {
     design: {
       years: 2,
       // **double asterisks** mark the words that get emphasised in the hero.
       label: 'Professional experience in **design**',
-      now: { role: 'UX Engineer', at: 'DIC, Design Dept, IIT Hyderabad' },
+      now: { role: 'UX Engineer', at: 'DIC, Department of Design, IIT Hyderabad' },
     },
     development: {
       years: 6,
-      label: '**Computer science** education & **hands-on** experience',
+      label: '**Computer science** study and **hands-on** work',
     },
   },
 

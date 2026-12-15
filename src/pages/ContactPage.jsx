@@ -22,7 +22,7 @@ export default function ContactPage() {
 
   useDocumentHead({
     title: 'Contact',
-    description: `Email ${siteConfig.name} about design or development work. Based in ${siteConfig.location}.`,
+    description: `Write to ${siteConfig.name} about design or development work. Based in ${siteConfig.location}.`,
     path: '/contact',
   });
 

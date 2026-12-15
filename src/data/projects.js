@@ -51,17 +51,17 @@ export const disciplines = {
   design: {
     label: 'Design',
     accent: 'blue',
-    blurb: 'Brand identities, app UX and visual design: the thinking and the look.',
+    blurb: 'Brand identities, app design and visual design. The thinking, and the look.',
   },
   development: {
     label: 'Development',
     accent: 'red',
-    blurb: 'Websites designed and built end to end, from first sketch to deploy.',
+    blurb: 'Websites I designed and built, from the first sketch to launch.',
   },
   craft: {
     label: 'Craft',
     accent: 'mix',
-    blurb: 'Film and photography: storytelling beyond the screen.',
+    blurb: 'A documentary I edited, and photographs I took.',
   },
 };
 
@@ -69,8 +69,8 @@ export const disciplines = {
 // then branding, then visual design.
 export const projectTypes = {
   website: { label: 'Websites', cta: 'Visit site ↗', frame: 'browser', discipline: 'development' },
-  ux: { label: 'App & UX', cta: 'View case study ▶', discipline: 'design' },
-  branding: { label: 'Branding', cta: 'View presentation ▶', discipline: 'design' },
+  ux: { label: 'App & UX', cta: 'Read case study →', discipline: 'design' },
+  branding: { label: 'Branding', cta: 'See the brand →', discipline: 'design' },
   visual: { label: 'Visual design', cta: 'Browse designs ▶', discipline: 'design' },
   video: { label: 'Video editing', cta: 'Watch video ▶', discipline: 'craft' },
   photography: { label: 'Photography', cta: 'View gallery ↗', discipline: 'craft' },
@@ -88,13 +88,13 @@ export const projects = [
     caseStudyButton: '6th-mobile-studies-congress',
     role: 'Solo Designer & Developer',
     year: '2026',
-    summary: 'The official site for a live international academic congress at IIT Hyderabad: registration, schedule and speakers.',
+    summary: 'The website for an international conference on mobile studies, held at IIT Hyderabad in August 2026: registration, schedule and speakers.',
     tools: ['React', 'Vite', 'Spline'],
   },
   {
     id: 'deepak-john-mathew',
     type: 'website',
-    title: 'Prof. Deepak John Mathew Portfolio Site',
+    title: 'Prof. Deepak John Mathew’s website',
     href: 'https://djn.vercel.app/',
     cover: '/work/djn.jpg',
     coverHd: true,
@@ -102,20 +102,20 @@ export const projects = [
     caseStudyButton: 'soon', // later: 'deepak-john-mathew-website'
     role: 'Solo Designer & Developer',
     year: '2026',
-    summary: 'A personal site for a Professor of Design at IIT Hyderabad, with a CMS his team updates without code.',
+    summary: 'A personal site for a Professor of Design at IIT Hyderabad. News and blog posts are published from a CMS, with no developer needed.',
     tools: ['React', 'GSAP', 'Sanity'],
   },
   {
     id: 'ganesh-kumar-malthurkar',
     type: 'website',
-    title: 'Ganesh Kumar Malthurkar Portfolio Site',
+    title: 'Ganesh Kumar Malthurkar’s portfolio',
     href: 'https://ganeshmalthurkar.com/',
     cover: '/work/ganesh.jpg',
     coverSet: '/work/ganesh.jpg 1800w',
     stage: { image: '/work/ganesh-cutout.webp', light: '#1f9a82', accent: '#f4795b' },
     inProgress: true,
     role: 'Designer & Developer',
-    summary: 'A personal portfolio website.',
+    summary: 'A personal portfolio website, still being built.',
   },
   {
     id: 'dic-iith',
@@ -127,7 +127,7 @@ export const projects = [
     stage: { image: '/work/dic-cutout.webp', light: '#ff1f1f', accent: '#4a55ff' },
     caseStudyButton: 'soon',
     role: 'Designer & Developer',
-    summary: 'The website for the Design Innovation Centre at IIT Hyderabad.',
+    summary: 'The website of the Design Innovation Centre at IIT Hyderabad.',
   },
   {
     id: 'innomission',
@@ -157,14 +157,14 @@ export const projects = [
   {
     id: 'sricharan-reddy',
     type: 'website',
-    title: 'Sricharan Reddy Portfolio Site',
+    title: 'Sricharan Reddy’s portfolio',
     href: 'https://sricharan-port.vercel.app/',
     cover: '/work/sricharan.jpg',
     coverSet: '/work/sricharan.jpg 1800w',
     stage: { image: '/work/sricharan-cutout.webp', light: '#0a54ff', accent: '#6fb8ff' },
     inProgress: true,
     role: 'Designer & Developer',
-    summary: 'A personal portfolio website.',
+    summary: 'A personal portfolio website, still being built.',
   },
   {
     id: 'golden-age-industrial-design',
@@ -207,7 +207,7 @@ export const projects = [
   {
     id: 'praklens-photography',
     type: 'photography',
-    title: 'See all my photography @praklens',
+    title: 'My photography, @praklens',
     cta: 'Follow on Instagram ↗',
     // logo for now — swap `cover` for a photo when you have one
     cover: '/work/praklens-logo.jpg',

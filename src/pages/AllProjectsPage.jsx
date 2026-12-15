@@ -9,7 +9,7 @@ import styles from './AllProjectsPage.module.css';
 export default function AllProjectsPage() {
   useDocumentHead({
     title: 'All projects',
-    description: `Every project by ${siteConfig.name}: websites, app UX, branding, visual design, film and photography.`,
+    description: `All ${projects.length} projects by ${siteConfig.name}: websites, app design, branding, visual design, film and photography.`,
     path: '/work',
   });
 
@@ -24,7 +24,7 @@ export default function AllProjectsPage() {
         <header className={styles.header}>
           <h1 className={styles.title} data-skin="page-title">All projects</h1>
           <p className={styles.description}>
-            Websites, apps, brands, visual design, film and photography. {projects.length} in all.
+            {projects.length} projects: websites, apps, brands, visual design, film and photography.
           </p>
         </header>
 

@@ -18,7 +18,7 @@ export default function HomePage() {
   const NewHero = useHeroOption() === '2' ? HeroPills : HeroV2;
   useDocumentHead({
     title: `${siteConfig.role}`,
-    description: `Portfolio of ${siteConfig.name} — ${siteConfig.tagline}. Websites, films, branding, visual design and app projects.`,
+    description: `${siteConfig.name} is a designer and developer in Hyderabad, and a UX Engineer at DIC, IIT Hyderabad. Websites, app design, branding, film and photography.`,
     path: '/',
   });
 

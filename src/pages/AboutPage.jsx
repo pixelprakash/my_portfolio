@@ -49,8 +49,9 @@ export default function AboutPage() {
             <p className={styles.aside}>About</p>
             <h1 className={styles.lede}>{about.lede}</h1>
             <p className={styles.now}>
-              Now {design.now.role} at {design.now.at}.
+              I&rsquo;m a {design.now.role} at {design.now.at}.
             </p>
+            <p className={styles.story}>{about.story}</p>
           </div>
 
           <figure className={styles.portrait}>

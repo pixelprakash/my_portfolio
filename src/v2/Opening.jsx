@@ -3,23 +3,43 @@ import { siteConfig } from '../data/siteConfig';
 import { cancelOpening, OPENING_MS, prepareOpening, REVEAL_AT } from './openingClock';
 import styles from './Opening.module.css';
 
+// What the opening says under the lenses. Change it here.
+const OPENING_LINE = siteConfig.tagline; // 'UX Engineer at DIC, IIT Hyderabad'
+const OPENING_MARK = 'IIT Hyderabad';
+
 // If the hero's picture never starts (no WebGL, image failed), stop waiting.
 const GIVE_UP_MS = 3000;
 
-// The name, set one letter at a time. Words stay whole when the line wraps.
-function Lettered({ text }) {
+// The opening line, set one letter at a time. Words stay whole when the line
+// wraps. The part named in `mark` is tinted from the blue lens to the red one.
+function Lettered({ text, mark }) {
   const words = text.split(' ');
   const before = (w) => words.slice(0, w).join('').length;
+  const from = mark ? text.indexOf(mark) : -1;
+  const span = Math.max(1, (mark?.length ?? 1) - 1);
+  let at = 0; // position of the next letter in `text`, spaces included
 
-  return words.map((word, w) => (
-    <span key={w} className={styles.word}>
-      {[...word].map((letter, i) => (
-        <span key={i} className={styles.letter} style={{ '--i': before(w) + i }}>
+  return words.map((word, w) => {
+    const letters = [...word].map((letter, i) => {
+      const pos = at + i;
+      const marked = from >= 0 && pos >= from && pos < from + mark.length;
+      return (
+        <span
+          key={i}
+          className={`${styles.letter} ${marked ? styles.mark : ''}`}
+          style={{ '--i': before(w) + i, ...(marked && { '--t': (pos - from) / span }) }}
+        >
           {letter}
         </span>
-      ))}
-    </span>
-  ));
+      );
+    });
+    at += word.length + 1;
+    return (
+      <span key={w} className={styles.word}>
+        {letters}
+      </span>
+    );
+  });
 }
 
 // The words and the page around the v2 opening. The pictures are the hero's
@@ -82,7 +102,7 @@ export default function Opening({ onDone }) {
     >
       {playing && (
         <p className={styles.name} aria-hidden="true">
-          <Lettered text={siteConfig.name} />
+          <Lettered text={OPENING_LINE} mark={OPENING_MARK} />
         </p>
       )}
       <button type="button" className={styles.skip}>

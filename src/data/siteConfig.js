@@ -27,7 +27,8 @@ export const siteConfig = {
     // github: 'https://github.com/pixelprakash',
     github: '',
     linkedin: 'https://www.linkedin.com/in/suryaprakashmusunuri/',
-    twitter: 'https://twitter.com/your-username',
+    instagram: 'https://www.instagram.com/pixelprakash/',
+    x: 'https://x.com/pixelprakash',
   },
 
   navItems: [

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import SoundToggle from '../common/SoundToggle';
+// import SoundToggle from '../common/SoundToggle'; // sound is off for now
 import { siteConfig } from '../../data/siteConfig';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
 import { NAV_HEIGHT } from '../../constants';
@@ -77,7 +77,7 @@ export default function Navbar() {
           </nav>
 
           <div className={styles.navActions}>
-            <SoundToggle />
+            {/* Sound is off for now. To bring it back, restore the import above and: <SoundToggle /> */}
             <a className={styles.cta} data-skin="pill-primary" href={`mailto:${siteConfig.email}`}>
               Let's talk
             </a>

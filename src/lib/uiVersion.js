@@ -40,6 +40,10 @@ let v2Failed = false; // v2's files didn't arrive: fall back to v1
 let latestHeroRequest = 0;
 let latestRequest = 0;
 let v2Assets = null;
+// Resolves once the v2 typefaces are in (or a moment's patience runs out), so
+// the hero doesn't start in a fallback face and then jump when the real one lands.
+let v2FontsReady = Promise.resolve();
+export const waitForV2Fonts = () => v2FontsReady;
 const listeners = new Set();
 
 function read(key, allowed) {
@@ -65,7 +69,22 @@ function loadV2() {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
     fonts.href = V2_FONTS;
+    const arrived = new Promise((resolve) => {
+      fonts.addEventListener('load', resolve, { once: true });
+      fonts.addEventListener('error', resolve, { once: true });
+    });
     document.head.appendChild(fonts);
+    const loaded = arrived.then(() =>
+      Promise.all([
+        document.fonts.load('1em "Instrument Serif"'),
+        document.fonts.load('italic 1em "Instrument Serif"'),
+        document.fonts.load('1em "Instrument Sans"'),
+      ])
+    );
+    v2FontsReady = Promise.race([
+      loaded.catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 1800)),
+    ]);
 
     v2Assets = Promise.all([import('../v2/theme.css'), HERO_FILES[hero]()]).catch((error) => {
       v2Assets = null; // let a later attempt try again

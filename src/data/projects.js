@@ -251,6 +251,19 @@ export const projects = [
     summary: 'A private project. Unlock it with the password to see the work.',
   },
   {
+    // The same private project as above, listed again under Development: the
+    // design side sits in App & UX, the build (the whole web app, end to end)
+    // here. Same lockId, so one password opens both.
+    id: 'progressflow-web',
+    type: 'website',
+    title: 'ProgressFlow: the web app, built end to end',
+    lockId: 'progressflow',
+    lockKind: 'private',
+    inProgress: true,
+    role: 'Designer & Developer',
+    summary: 'A private web app, built end to end. Unlock it with the password to see the work.',
+  },
+  {
     id: 'penny-wise-expense-tracker',
     type: 'ux',
     title: 'Penny Wise: an expense tracking app',

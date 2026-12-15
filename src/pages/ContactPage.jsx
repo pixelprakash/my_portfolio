@@ -102,6 +102,22 @@ export default function ContactPage() {
             </div>
           )}
           <div>
+            <dt>Instagram</dt>
+            <dd>
+              <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer">
+                pixelprakash ↗<span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>X</dt>
+            <dd>
+              <a href={siteConfig.social.x} target="_blank" rel="noopener noreferrer">
+                pixelprakash ↗<span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </dd>
+          </div>
+          <div>
             <dt>Based in</dt>
             <dd>
               {siteConfig.location}

@@ -52,6 +52,11 @@
   animation: settle 760ms calc(420ms + var(--i) * 34ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
+.mark {
+  /* from the blue lens to the red one, across the marked words */
+  color: color-mix(in srgb, #5fb4ff calc((1 - var(--t)) * 100%), #ff7a4d);
+}
+
 .skip {
   position: absolute;
   bottom: clamp(1.25rem, 4vh, 2.5rem);

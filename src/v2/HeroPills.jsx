@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { about } from '../data/about';
+import { waitForV2Fonts } from '../lib/uiVersion';
 import { siteConfig } from '../data/siteConfig';
 import portrait from '../assets/portrait-cutout.webp';
 import portraitSmall from '../assets/portrait-cutout-700.webp';
@@ -133,9 +134,9 @@ export default function HeroPills() {
     let cancelled = false;
     let stage = null;
 
-    // the shader samples the same file the <img> loaded
-    image
-      .decode()
+    // the shader samples the same file the <img> loaded; the typefaces come in
+    // with it, so the headline never starts in one face and jumps to another
+    Promise.all([image.decode(), waitForV2Fonts()])
       .then(() => {
         if (cancelled) return;
         stage = createPillStage({

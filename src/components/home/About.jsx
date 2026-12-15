@@ -59,6 +59,12 @@ export default function About() {
                 GitHub ↗<span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             )}
+            <a href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer">
+              Instagram ↗<span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+            <a href={siteConfig.social.x} target="_blank" rel="noopener noreferrer">
+              X ↗<span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
           </p>
         </div>
       </div>

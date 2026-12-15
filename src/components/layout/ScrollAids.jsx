@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import styles from './ScrollAids.module.css';
 
-// A thin reading-progress bar under the navbar, plus a back-to-top button
-// that appears once the page is a screen or two long behind you.
+// A back-to-top button that appears once the page is a screen or two long
+// behind you.
 export default function ScrollAids() {
-  const barRef = useRef(null);
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
@@ -12,10 +11,6 @@ export default function ScrollAids() {
 
     function update() {
       frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      // Written straight to the element: no re-render on every scroll tick.
-      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
       setShowTop(window.scrollY > window.innerHeight * 1.2);
     }
 
@@ -47,10 +42,6 @@ export default function ScrollAids() {
 
   return (
     <>
-      <div className={styles.progress} aria-hidden="true">
-        <div ref={barRef} className={styles.bar} data-skin="progress" />
-      </div>
-
       <button
         type="button"
         className={`${styles.top} ${showTop ? styles.topShown : ''}`}

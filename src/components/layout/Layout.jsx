@@ -4,7 +4,7 @@ import SkipLink from './SkipLink';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import ScrollAids from './ScrollAids';
-import SoundFX from './SoundFX';
+// import SoundFX from './SoundFX'; // sound is off for now
 import PreviewSwitch from './PreviewSwitch';
 import { NAV_HEIGHT } from '../../constants';
 
@@ -36,7 +36,7 @@ export default function Layout() {
       <SkipLink />
       <Navbar />
       <ScrollAids />
-      <SoundFX />
+      {/* Sound is off for now. To bring it back, restore the import above and: <SoundFX /> */}
       <main id="main">
         <Outlet />
       </main>

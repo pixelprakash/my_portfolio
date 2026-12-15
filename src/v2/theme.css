@@ -47,6 +47,10 @@ html[data-ui='v2'] {
 
   --section-space: clamp(5.5rem, 11vw, 11rem);
   scrollbar-color: rgba(244, 242, 238, 0.24) transparent;
+  /* The opening hides the scrollbar and brings it back at the end. Without
+     this the page gets 15px narrower at that moment and the big, width-sized
+     headline ("& Developer", pinned to the right edge) jolts to its new size. */
+  scrollbar-gutter: stable;
 }
 
 html[data-ui='v2'] ::selection {
@@ -180,11 +184,6 @@ html[data-ui='v2'] [data-skin='nav-menu'] a:last-child {
 html[data-ui='v2'] [data-skin='sound'] {
   font-family: var(--font-body);
   font-weight: 600;
-}
-
-html[data-ui='v2'] [data-skin='progress'] {
-  background: var(--spectrum);
-  box-shadow: 0 0 12px rgba(53, 200, 255, 0.5);
 }
 
 /* ── Buttons: solid warm white, with light spilling underneath on hover ── */

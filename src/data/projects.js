@@ -130,6 +130,17 @@ export const projects = [
     summary: 'The website of the Design Innovation Centre at IIT Hyderabad.',
   },
   {
+    id: 'tsaa',
+    type: 'website',
+    title: 'Telangana Sculptors and Artists Association',
+    href: 'https://www.tsaa.org.in/',
+    cover: '/work/tsaa.jpg',
+    coverSet: '/work/tsaa.jpg 1800w',
+    stage: { image: '/work/tsaa-cutout.webp', light: '#0f7a55', accent: '#ffc21a' },
+    role: 'Designer & Developer',
+    summary: 'The website of an association of sculptors and artists in Telangana, in English, Telugu and Hindi, with a read-aloud option.',
+  },
+  {
     id: 'innomission',
     type: 'website',
     title: 'InnoMission',

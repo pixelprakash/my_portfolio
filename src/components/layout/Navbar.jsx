@@ -2,13 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 // import SoundToggle from '../common/SoundToggle'; // sound is off for now
 import { siteConfig } from '../../data/siteConfig';
-import { useScrollSpy } from '../../hooks/useScrollSpy';
-import { NAV_HEIGHT } from '../../constants';
 import styles from './Navbar.module.css';
-
-// Stable references: the spy hook re-subscribes whenever the array changes.
-const HOME_SECTIONS = ['work', 'about', 'testimonials', 'contact'];
-const NO_SECTIONS = [];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,22 +10,11 @@ export default function Navbar() {
   const menuRef = useRef(null);
   const { pathname } = useLocation();
 
-  // On the home page, mark the nav item for the section being read ("Home"
-  // while still above the first one). Other pages have no in-page sections.
-  const onHome = pathname === '/';
-  const activeSection = useScrollSpy(onHome ? HOME_SECTIONS : NO_SECTIONS, {
-    offset: NAV_HEIGHT,
-  });
-  const isActive = (item) => {
-    if (item.href === '/') return onHome && !activeSection;
-    // Each page owns its item ("Work" takes the case studies too). On the home
-    // page the item also lights up while its section is being read.
-    return (
-      pathname === item.href ||
-      pathname.startsWith(`${item.href}/`) ||
-      activeSection === item.href.slice(1)
-    );
-  };
+  // The underline marks the page you are on. It does not follow the scroll.
+  const isActive = (item) =>
+    item.href === '/'
+      ? pathname === '/'
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
   useEffect(() => {
     if (!isOpen) return undefined;
